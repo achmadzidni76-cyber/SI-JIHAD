@@ -164,13 +164,23 @@ DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
 DB_PORT = os.environ.get('DB_PORT', '3306')
 
 if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=0 if IS_VERCEL else 600,
-            ssl_require=True,
-        )
-    }
+    db_config = dj_database_url.config(
+        default=DATABASE_URL,
+        conn_max_age=0 if IS_VERCEL else 600,
+        ssl_require=True,
+    )
+    if 'postgresql' in db_config.get('ENGINE', '') or 'postgis' in db_config.get('ENGINE', ''):
+        opts = dict(db_config.get('OPTIONS') or {})
+        db_host = db_config.get('HOST', '') or ''
+        # Set PostgreSQL search_path to schema sijihad_db with public fallback
+        # (omit startup -c option on PgBouncer -pooler endpoints)
+        if '-pooler' not in db_host:
+            existing_pg_opts = (opts.get('options') or '').strip()
+            if 'search_path' not in existing_pg_opts:
+                pg_schema_opt = '-c search_path=sijihad_db,public'
+                opts['options'] = f"{existing_pg_opts} {pg_schema_opt}".strip()
+        db_config['OPTIONS'] = opts
+    DATABASES = {'default': db_config}
 elif IS_VERCEL or not DEBUG:
     raise ImproperlyConfigured(
         "Konfigurasi database production tidak lengkap: environment variable DATABASE_URL "
