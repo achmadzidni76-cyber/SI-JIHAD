@@ -1,0 +1,132 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Laporan Kehadiran - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Laporan & Statistik</li>
+{% endblock %}
+{% block page_title %}Laporan Kehadiran Santri{% endblock %}
+
+{% block action_button %}
+<div class="d-flex gap-2">
+  <a href="{% url 'export_excel_presensi' %}?tgl_mulai={{ tgl_mulai }}&tgl_selesai={{ tgl_selesai }}&kegiatan={{ kegiatan_id }}&kelas={{ kelas_id }}&kamar={{ kamar_id }}" class="btn btn-outline-success">
+    <i class="bi bi-file-earmark-excel me-1"></i>Ekspor Excel
+  </a>
+  <a href="{% url 'export_pdf_presensi' %}?tgl_mulai={{ tgl_mulai }}&tgl_selesai={{ tgl_selesai }}&kegiatan={{ kegiatan_id }}&kelas={{ kelas_id }}&kamar={{ kamar_id }}" class="btn btn-outline-danger">
+    <i class="bi bi-file-earmark-pdf me-1"></i>Ekspor PDF
+  </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Filter -->
+<div class="card-sijihad p-4 mb-4">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label small fw-semibold">Dari Tanggal</label><input type="date" name="tgl_mulai" class="form-control" value="{{ tgl_mulai }}"></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Sampai Tanggal</label><input type="date" name="tgl_selesai" class="form-control" value="{{ tgl_selesai }}"></div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Kegiatan</label>
+      <select name="kegiatan" class="form-select">
+        <option value="">Semua Kegiatan</option>
+        {% for k in daftar_kegiatan %}<option value="{{ k.id }}" {% if kegiatan_id == k.id|stringformat:'i' %}selected{% endif %}>{{ k.nama }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Kelas</label>
+      <select name="kelas" class="form-select">
+        <option value="">Semua Kelas</option>
+        {% for kl in daftar_kelas %}<option value="{{ kl.id }}" {% if kelas_id == kl.id|stringformat:'i' %}selected{% endif %}>{{ kl.nama_kelas }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Kamar</label>
+      <select name="kamar" class="form-select">
+        <option value="">Semua Kamar</option>
+        {% for km in daftar_kamar %}<option value="{{ km.id }}" {% if kamar_id == km.id|stringformat:'i' %}selected{% endif %}>{{ km.nama_kamar }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1"><button type="submit" class="btn btn-sijihad-primary w-100"><i class="bi bi-funnel"></i></button></div>
+  </form>
+</div>
+
+<!-- Stats + Chart -->
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card-sijihad p-4 h-100">
+      <h6 class="fw-bold text-dark-green mb-3">Ringkasan Status</h6>
+      <canvas id="reportChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card-sijihad p-4 h-100">
+      <h6 class="fw-bold text-dark-green mb-3">Rekapitulasi Per Kegiatan</h6>
+      <div class="table-responsive">
+        <table class="table table-sijihad table-sm align-middle">
+          <thead><tr><th>Kegiatan</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Sakit</th><th>Alfa</th></tr></thead>
+          <tbody>
+            {% for r in rekap_kegiatan %}
+            <tr>
+              <td class="fw-semibold small">{{ r.sesi__kegiatan__nama }}</td>
+              <td><span class="badge bg-success">{{ r.hadir }}</span></td>
+              <td><span class="badge bg-warning text-dark">{{ r.terlambat }}</span></td>
+              <td><span class="badge bg-info text-dark">{{ r.izin }}</span></td>
+              <td><span class="badge bg-warning text-dark">{{ r.sakit }}</span></td>
+              <td><span class="badge bg-danger">{{ r.alfa }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Belum ada data pada rentang tanggal ini.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Table -->
+<div class="card-sijihad p-4">
+  <h6 class="fw-bold text-dark-green mb-3">Detail Data Kehadiran (Maks. 100 terbaru)</h6>
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Santri</th><th>Kelas / Kamar</th><th>Status</th><th>Waktu</th></tr></thead>
+      <tbody>
+        {% for p in presensi_list %}
+        <tr>
+          <td class="small">{{ p.sesi.tanggal|date:"d M Y" }}</td>
+          <td class="small fw-semibold">{{ p.sesi.kegiatan.nama }}</td>
+          <td class="small">{{ p.santri.nama_lengkap }} (<code>{{ p.santri.nis }}</code>)</td>
+          <td class="small">{{ p.santri.kelas.nama_kelas|default:"-" }} / {{ p.santri.kamar.nama_kamar|default:"-" }}</td>
+          <td>
+            {% if p.status == 'HADIR' %}<span class="badge bg-success">Hadir</span>
+            {% elif p.status == 'TERLAMBAT' %}<span class="badge bg-warning text-dark">Terlambat</span>
+            {% elif p.status == 'IZIN' %}<span class="badge bg-info text-dark">Izin</span>
+            {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+            {% elif p.status == 'ALFA' %}<span class="badge bg-danger">Alfa</span>
+            {% else %}<span class="badge bg-secondary">Belum</span>{% endif %}
+          </td>
+          <td class="small">{{ p.waktu_presensi|time:"H:i"|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('reportChart');
+  if (ctx) {
+    new Chart(ctx.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alfa'],
+        datasets: [{ data: {{ chart_data_json|safe }}, backgroundColor: ['#176B45', '#D6AE55', '#0dcaf0', '#ffc107', '#dc3545'], borderWidth: 0 }]
+      },
+      options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+});
+</script>
+{% endblock %}

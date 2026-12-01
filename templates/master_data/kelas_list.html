@@ -1,0 +1,133 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Data Kelas - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Data Kelas</li>
+{% endblock %}
+
+{% block page_title %}Manajemen Kelas & Jenjang Diniyah{% endblock %}
+
+{% block action_button %}
+<button class="btn btn-sijihad-primary" data-bs-toggle="modal" data-bs-target="#addKelasModal">
+  <i class="bi bi-plus-circle me-1"></i> Tambah Kelas
+</button>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <!-- Search & Filter Bar -->
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari nama kelas atau wali kelas..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <select name="ta" class="form-select bg-light">
+        <option value="">Semua Tahun Ajaran</option>
+        {% for ta in daftar_ta %}
+          <option value="{{ ta.id }}" {% if ta_filter == ta.id|stringformat:'i' %}selected{% endif %}>{{ ta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'kelas_list' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead>
+        <tr>
+          <th>Nama Kelas</th>
+          <th>Tingkat / Jenjang</th>
+          <th>Tahun Ajaran</th>
+          <th>Wali / Penanggung Jawab</th>
+          <th>Total Santri</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if page_obj %}
+          {% for k in page_obj %}
+          <tr>
+            <td class="fw-bold text-dark">{{ k.nama_kelas }}</td>
+            <td><span class="badge bg-light text-primary border">{{ k.tingkat }}</span></td>
+            <td>{{ k.tahun_ajaran.nama }} ({{ k.tahun_ajaran.get_semester_display }})</td>
+            <td>
+              {% if k.wali_kelas %}
+                <span class="fw-semibold text-dark">{{ k.wali_kelas.first_name|default:k.wali_kelas.username }}</span>
+              {% else %}
+                <span class="text-muted fst-italic">Belum Ditentukan</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-light-green text-primary-green px-3 py-1 fs-6">
+                {{ k.total_santri }} Santri
+              </span>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'kelas_delete' k.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus data kelas {{ k.nama_kelas }}?')" title="Hapus">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">Belum ada data kelas yang terdaftar.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah Kelas -->
+<div class="modal fade" id="addKelasModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{% url 'kelas_add' %}" class="modal-content">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-dark-green"><i class="bi bi-building me-2"></i> Tambah Kelas Baru</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Nama Kelas</label>
+          <input type="text" name="nama_kelas" class="form-control" placeholder="Contoh: 1-A Madrasah Diniyah" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Tingkat / Jenjang</label>
+          <input type="text" name="tingkat" class="form-control" placeholder="Contoh: Ula / Wustha / Ulya / Tahfiz" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Tahun Ajaran</label>
+          <select name="tahun_ajaran" class="form-select" required>
+            {% for ta in daftar_ta %}
+              <option value="{{ ta.id }}" {% if ta.is_active %}selected{% endif %}>{{ ta }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Wali Kelas / Penanggung Jawab</label>
+          <select name="wali_kelas" class="form-select">
+            <option value="">-- Pilih Wali Kelas (Opsional) --</option>
+            {% for w in daftar_wali %}
+              <option value="{{ w.id }}">{{ w.first_name|default:w.username }} ({{ w.role }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-sijihad-primary">Simpan Kelas</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

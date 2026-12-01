@@ -1,0 +1,144 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Manajemen Akun Pengguna - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Manajemen Akun</li>
+{% endblock %}
+
+{% block page_title %}Manajemen Akun Pengguna & Hak Akses{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <!-- Search & Filter Bar -->
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari nama, username, email..." value="{{ search_query }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="role" class="form-select bg-light">
+        <option value="">Semua Peran (Role)</option>
+        {% for r_val, r_label in role_choices %}
+          <option value="{{ r_val }}" {% if role_filter == r_val %}selected{% endif %}>{{ r_label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="status" class="form-select bg-light">
+        <option value="">Semua Status</option>
+        <option value="1" {% if status_filter == '1' %}selected{% endif %}>Aktif</option>
+        <option value="0" {% if status_filter == '0' %}selected{% endif %}>Nonaktif</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'manage_users' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <!-- User Table -->
+  <div class="table-responsive">
+    <table class="table table-sijihad table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Pengguna</th>
+          <th>Peran (Role)</th>
+          <th>Kontak</th>
+          <th>Status</th>
+          <th>Terdaftar</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if page_obj %}
+          {% for u in page_obj %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                {% if u.avatar %}
+                  <img src="{{ u.avatar.url }}" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
+                {% else %}
+                  <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-weight: 600;">
+                    {{ u.username|make_list|first|upper }}
+                  </div>
+                {% endif %}
+                <div>
+                  <div class="fw-bold text-dark">{{ u.get_full_name|default:u.username }}</div>
+                  <div class="small text-muted">@{{ u.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if u.role == 'ADMIN' %}
+                <span class="badge bg-danger">Administrator</span>
+              {% elif u.role == 'PENGURUS' %}
+                <span class="badge bg-primary">Pengurus</span>
+              {% elif u.role == 'SANTRI' %}
+                <span class="badge bg-success">Santri</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Orang Tua</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="small">{{ u.phone_number|default:'-' }}</div>
+              <div class="small text-muted">{{ u.email|default:'-' }}</div>
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge bg-success">Aktif</span>
+              {% else %}
+                <span class="badge bg-secondary">Nonaktif</span>
+              {% endif %}
+            </td>
+            <td>
+              <small class="text-muted">{{ u.date_joined|date:"d/m/Y" }}</small>
+            </td>
+            <td class="text-end">
+              {% if u != request.user %}
+                <a href="{% url 'toggle_user_status' u.id %}" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" onclick="return confirm('Apakah Anda yakin ingin mengubah status aktif akun {{ u.username }}?')">
+                  {% if u.is_active %}
+                    <i class="bi bi-slash-circle me-1"></i> Nonaktifkan
+                  {% else %}
+                    <i class="bi bi-check-circle me-1"></i> Aktifkan
+                  {% endif %}
+                </a>
+              {% else %}
+                <span class="badge bg-light text-muted border">Akun Anda</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">Tidak ada data pengguna ditemukan.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+    <div class="small text-muted">Menampilkan {{ page_obj.start_index }} - {{ page_obj.end_index }} dari {{ page_obj.paginator.count }} pengguna</div>
+    <ul class="pagination pagination-sm m-0">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&role={{ role_filter }}&status={{ status_filter }}">Prev</a></li>
+      {% endif %}
+      {% for n in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == n %}active{% endif %}">
+          <a class="page-link" href="?page={{ n }}&q={{ search_query }}&role={{ role_filter }}&status={{ status_filter }}">{{ n }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&role={{ role_filter }}&status={{ status_filter }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

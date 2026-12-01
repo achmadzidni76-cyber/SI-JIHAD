@@ -1,0 +1,61 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Monitoring Kehadiran Anak - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'orang_tua_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Monitoring Kehadiran</li>
+{% endblock %}
+{% block page_title %}Monitoring Kehadiran Anak{% endblock %}
+
+{% block dashboard_content %}
+{% if daftar_relasi.count > 1 %}
+<div class="card-sijihad p-3 mb-4">
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <span class="small text-muted">Pilih Anak:</span>
+    {% for rel in daftar_relasi %}
+    <a href="?santri_id={{ rel.santri.id }}" class="btn btn-sm {% if rel.santri == selected_santri %}btn-sijihad-primary{% else %}btn-light border{% endif %}">{{ rel.santri.nama_lengkap }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if selected_santri %}
+<div class="card-sijihad p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="fw-bold text-dark-green m-0">{{ selected_santri.nama_lengkap }}</h5>
+      <div class="small text-muted">NIS: {{ selected_santri.nis }} &bull; {{ selected_santri.kelas.nama_kelas|default:"-" }} &bull; {{ selected_santri.kamar.nama_kamar|default:"-" }}</div>
+    </div>
+    <a href="{% url 'orang_tua_riwayat' %}?santri_id={{ selected_santri.id }}" class="btn btn-sm btn-outline-success">Lihat Riwayat Lengkap</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jam Presensi</th><th>Status</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        {% for p in presensi_list %}
+        <tr>
+          <td class="small">{{ p.sesi.tanggal|date:"d M Y" }}</td>
+          <td class="fw-semibold">{{ p.sesi.kegiatan.nama }}</td>
+          <td class="small">{{ p.waktu_presensi|time:"H:i"|default:"-" }}</td>
+          <td>
+            {% if p.status == 'HADIR' %}<span class="badge bg-success">Hadir</span>
+            {% elif p.status == 'TERLAMBAT' %}<span class="badge bg-warning text-dark">Terlambat</span>
+            {% elif p.status == 'IZIN' %}<span class="badge bg-info text-dark">Izin</span>
+            {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+            {% elif p.status == 'ALFA' %}<span class="badge bg-danger">Alfa</span>
+            {% else %}<span class="badge bg-secondary">Belum Presensi</span>{% endif %}
+          </td>
+          <td class="small text-muted">{{ p.keterangan|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada catatan kehadiran.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Data anak tidak ditemukan.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Data Perizinan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Data Perizinan</li>
+{% endblock %}
+{% block page_title %}Manajemen & Verifikasi Perizinan{% endblock %}
+
+{% block action_button %}
+<button type="button" class="btn btn-sijihad-primary" data-bs-toggle="modal" data-bs-target="#addIzinModal">
+  <i class="bi bi-plus-circle me-1"></i>Catat Izin/Sakit
+</button>
+{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5"><input type="text" name="q" class="form-control bg-light" placeholder="Cari nama santri / NIS..." value="{{ search }}"></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select bg-light">
+        <option value="">Semua Status</option>
+        {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Santri</th>
+        <th>Jenis & Tanggal</th>
+        <th>Alasan</th>
+        <th>Status</th>
+        <th class="text-end">Verifikasi</th>
+      </tr></thead>
+      <tbody>
+        {% for iz in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ iz.santri.nama_lengkap }}</div>
+            <div class="small text-muted">Diajukan oleh: {{ iz.diajukan_oleh.get_full_name|default:iz.diajukan_oleh.username }}</div>
+          </td>
+          <td class="small">
+            <div class="fw-semibold">{{ iz.get_jenis_izin_display }}</div>
+            <div class="text-muted">{{ iz.tanggal_mulai|date:"d M Y" }} s.d. {{ iz.tanggal_selesai|date:"d M Y" }}</div>
+          </td>
+          <td class="small">
+            {{ iz.alasan|truncatechars:70 }}
+            {% if iz.dokumen_pendukung %}<br><a href="{{ iz.dokumen_pendukung.url }}" target="_blank" class="small text-primary-green"><i class="bi bi-paperclip"></i> Lihat Lampiran</a>{% endif %}
+          </td>
+          <td>
+            {% if iz.status == 'MENUNGGU' %}<span class="badge bg-warning text-dark">Menunggu</span>
+            {% elif iz.status == 'DISETUJUI' %}<span class="badge bg-success">Disetujui</span>
+            {% else %}<span class="badge bg-danger">Ditolak</span>{% endif %}
+          </td>
+          <td class="text-end">
+            {% if iz.status == 'MENUNGGU' %}
+            <form method="post" action="{% url 'perizinan_verifikasi' iz.id %}" class="d-inline-flex gap-1">
+              {% csrf_token %}
+              <button type="submit" name="status" value="DISETUJUI" class="btn btn-sm btn-success" title="Setujui"><i class="bi bi-check-lg"></i></button>
+              <button type="submit" name="status" value="DITOLAK" class="btn btn-sm btn-danger" title="Tolak"><i class="bi bi-x-lg"></i></button>
+            </form>
+            {% else %}
+            <span class="small text-muted">{{ iz.diverifikasi_oleh.username|default:"-" }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada data perizinan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah Izin -->
+<div class="modal fade" id="addIzinModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:16px;">
+      <form method="post" action="{% url 'perizinan_add' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header border-0"><h5 class="modal-title fw-bold text-dark-green">Catat Izin / Sakit Santri</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Santri <span class="text-danger">*</span></label>
+            <select name="santri" class="form-select" required>
+              <option value="">-- Pilih Santri --</option>
+              {% for s in santri_all %}<option value="{{ s.id }}">{{ s.nama_lengkap }} ({{ s.nis }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Jenis Perizinan</label>
+            <select name="jenis_izin" class="form-select">
+              {% for val, label in jenis_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label small fw-semibold">Tanggal Mulai</label><input type="date" name="tanggal_mulai" class="form-control" value="{% now 'Y-m-d' %}" required></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Tanggal Selesai</label><input type="date" name="tanggal_selesai" class="form-control" value="{% now 'Y-m-d' %}" required></div>
+          </div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Alasan</label><textarea name="alasan" class="form-control" rows="3" required></textarea></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Dokumen Pendukung</label><input type="file" name="dokumen_pendukung" class="form-control"></div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sijihad-primary">Simpan & Setujui</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

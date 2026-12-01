@@ -1,0 +1,74 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}{{ action }} Pengumuman - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_pengumuman_list' %}">Pengumuman</a></li>
+<li class="breadcrumb-item active">{{ action }}</li>
+{% endblock %}
+{% block page_title %}{{ action }} Pengumuman{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card-sijihad p-4">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Judul Pengumuman <span class="text-danger">*</span></label>
+            <input type="text" name="judul" class="form-control" value="{{ pengumuman.judul|default:'' }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Kategori <span class="text-danger">*</span></label>
+            <select name="kategori" class="form-select" required>
+              {% for kat in kategori_all %}
+              <option value="{{ kat.id }}" {% if pengumuman.kategori_id == kat.id %}selected{% endif %}>{{ kat.nama }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Visibilitas</label>
+            <select name="tipe_visibilitas" class="form-select">
+              {% for val, label in visibilitas_choices %}<option value="{{ val }}" {% if pengumuman.tipe_visibilitas == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Sasaran (jika Internal)</label>
+            <select name="target_role" class="form-select">
+              {% for val, label in target_role_choices %}<option value="{{ val }}" {% if pengumuman.target_role == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select">
+              {% for val, label in status_choices %}<option value="{{ val }}" {% if pengumuman.status == val or not pengumuman and val == 'DIPUBLIKASIKAN' %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Ringkasan Singkat <span class="text-danger">*</span></label>
+            <textarea name="ringkasan" class="form-control" rows="2" required>{{ pengumuman.ringkasan|default:'' }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Isi Lengkap <span class="text-danger">*</span></label>
+            <textarea name="isi" class="form-control" rows="6" required>{{ pengumuman.isi|default:'' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Poster / Gambar</label>
+            <input type="file" name="poster" class="form-control" accept="image/*">
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="is_penting" id="is_penting" {% if pengumuman.is_penting %}checked{% endif %}>
+              <label class="form-check-label small fw-semibold" for="is_penting">Tandai sebagai Pengumuman Penting</label>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-sijihad-primary">Simpan Pengumuman</button>
+          <a href="{% url 'admin_pengumuman_list' %}" class="btn btn-light border">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

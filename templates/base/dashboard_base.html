@@ -1,0 +1,252 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebarOverlay" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none" style="z-index: 1020;"></div>
+
+  <!-- Fixed Sidebar -->
+  <aside id="dashboardSidebar" class="dashboard-sidebar">
+    <div class="sidebar-brand">
+      <div class="d-flex align-items-center gap-3">
+        <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 40px; height: 40px; object-fit: contain; background: white; border-radius: 10px; padding: 3px; flex-shrink: 0;">
+        <div class="sidebar-brand-text">
+          <h6 class="m-0 text-white fw-bold tracking-wide" style="font-size: 1rem;">{{ SYSTEM_NAME }}</h6>
+          <span class="badge bg-light text-dark px-2 py-1 mt-1" style="font-size: 0.68rem;">
+            {{ request.user.get_role_display }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-menu">
+      {# --- ADMIN MENU --- #}
+      {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+        <div class="sidebar-menu-header">Menu Utama</div>
+        <a href="{% url 'admin_dashboard' %}" title="Dashboard" class="sidebar-nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> <span class="nav-label">Dashboard</span>
+        </a>
+
+        <div class="sidebar-menu-header">Master Data Pesantren</div>
+        <a href="{% url 'santri_list' %}" title="Data Santri" class="sidebar-nav-item {% if 'santri' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+          <i class="bi bi-people-fill"></i> <span class="nav-label">Data Santri</span>
+        </a>
+        <a href="{% url 'pengurus_list' %}" title="Data Pengurus" class="sidebar-nav-item {% if 'pengurus' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+          <i class="bi bi-person-badge-fill"></i> <span class="nav-label">Data Pengurus</span>
+        </a>
+        <a href="{% url 'orang_tua_list' %}" title="Data Orang Tua" class="sidebar-nav-item {% if 'orang-tua' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+          <i class="bi bi-person-heart"></i> <span class="nav-label">Data Orang Tua</span>
+        </a>
+        <a href="{% url 'kelas_list' %}" title="Data Kelas" class="sidebar-nav-item {% if 'kelas' in request.path %}active{% endif %}">
+          <i class="bi bi-building"></i> <span class="nav-label">Data Kelas</span>
+        </a>
+        <a href="{% url 'kamar_list' %}" title="Data Kamar" class="sidebar-nav-item {% if 'kamar' in request.path %}active{% endif %}">
+          <i class="bi bi-door-closed"></i> <span class="nav-label">Data Kamar</span>
+        </a>
+        <a href="{% url 'tahun_ajaran_list' %}" title="Tahun Ajaran" class="sidebar-nav-item {% if 'tahun-ajaran' in request.path %}active{% endif %}">
+          <i class="bi bi-calendar3"></i> <span class="nav-label">Tahun Ajaran</span>
+        </a>
+
+        <div class="sidebar-menu-header">Kegiatan & Presensi</div>
+        <a href="{% url 'kegiatan_list' %}" title="Data Kegiatan" class="sidebar-nav-item {% if 'kegiatan' in request.path and 'jadwal' not in request.path and 'kalender' not in request.path %}active{% endif %}">
+          <i class="bi bi-journal-bookmark-fill"></i> <span class="nav-label">Data Kegiatan</span>
+        </a>
+        <a href="{% url 'jadwal_list' %}" title="Jadwal Kegiatan" class="sidebar-nav-item {% if 'jadwal' in request.path %}active{% endif %}">
+          <i class="bi bi-clock-history"></i> <span class="nav-label">Jadwal Kegiatan</span>
+        </a>
+        <a href="{% url 'kalender_kegiatan' %}" title="Kalender Kegiatan" class="sidebar-nav-item {% if 'kalender' in request.path %}active{% endif %}">
+          <i class="bi bi-calendar-event"></i> <span class="nav-label">Kalender Kegiatan</span>
+        </a>
+        <a href="{% url 'sesi_presensi_list' %}" title="Sesi Presensi" class="sidebar-nav-item {% if 'sesi' in request.path %}active{% endif %}">
+          <i class="bi bi-qr-code-scan"></i> <span class="nav-label">Sesi Presensi</span>
+        </a>
+        <a href="{% url 'monitoring_presensi' %}" title="Monitoring Presensi" class="sidebar-nav-item {% if 'monitoring' in request.path %}active{% endif %}">
+          <i class="bi bi-display"></i> <span class="nav-label">Monitoring Presensi</span>
+        </a>
+        <a href="{% url 'perizinan_admin_list' %}" title="Data Perizinan" class="sidebar-nav-item {% if 'perizinan' in request.path %}active{% endif %}">
+          <i class="bi bi-file-earmark-check-fill"></i> <span class="nav-label">Data Perizinan</span>
+        </a>
+
+        <div class="sidebar-menu-header">Informasi & Laporan</div>
+        <a href="{% url 'admin_pengumuman_list' %}" title="Pengumuman" class="sidebar-nav-item {% if 'pengumuman-admin' in request.path %}active{% endif %}">
+          <i class="bi bi-megaphone-fill"></i> <span class="nav-label">Pengumuman</span>
+        </a>
+        <a href="{% url 'laporan_kehadiran' %}" title="Laporan & Statistik" class="sidebar-nav-item {% if 'laporan' in request.path %}active{% endif %}">
+          <i class="bi bi-file-earmark-bar-graph"></i> <span class="nav-label">Laporan & Statistik</span>
+        </a>
+        <a href="{% url 'manage_users' %}" title="Manajemen Akun" class="sidebar-nav-item {% if 'manage-users' in request.path %}active{% endif %}">
+          <i class="bi bi-person-gear"></i> <span class="nav-label">Manajemen Akun</span>
+        </a>
+        <a href="{% url 'audit_log' %}" title="Log Aktivitas" class="sidebar-nav-item {% if 'audit-log' in request.path %}active{% endif %}">
+          <i class="bi bi-activity"></i> <span class="nav-label">Log Aktivitas</span>
+        </a>
+        <a href="{% url 'login_history' %}" title="Riwayat Login" class="sidebar-nav-item {% if 'login-history' in request.path %}active{% endif %}">
+          <i class="bi bi-shield-lock"></i> <span class="nav-label">Riwayat Login</span>
+        </a>
+
+      {# --- PENGURUS MENU --- #}
+      {% elif request.user.role == 'PENGURUS' %}
+        <div class="sidebar-menu-header">Menu Pengurus</div>
+        <a href="{% url 'pengurus_dashboard' %}" title="Dashboard" class="sidebar-nav-item {% if request.resolver_match.url_name == 'pengurus_dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="{% url 'pengurus_jadwal' %}" title="Jadwal Kegiatan" class="sidebar-nav-item {% if 'jadwal' in request.path %}active{% endif %}">
+          <i class="bi bi-calendar3"></i> <span class="nav-label">Jadwal Kegiatan</span>
+        </a>
+        <a href="{% url 'pengurus_santri_list' %}" title="Daftar Santri" class="sidebar-nav-item {% if 'santri-binaan' in request.path %}active{% endif %}">
+          <i class="bi bi-people-fill"></i> <span class="nav-label">Daftar Santri</span>
+        </a>
+        <a href="{% url 'pengurus_presensi_manual' %}" title="Input Presensi Manual" class="sidebar-nav-item {% if 'presensi-manual' in request.path %}active{% endif %}">
+          <i class="bi bi-pencil-square"></i> <span class="nav-label">Input Presensi Manual</span>
+        </a>
+        <a href="{% url 'monitoring_presensi' %}" title="Monitoring Kehadiran" class="sidebar-nav-item {% if 'monitoring' in request.path %}active{% endif %}">
+          <i class="bi bi-display"></i> <span class="nav-label">Monitoring Kehadiran</span>
+        </a>
+        <a href="{% url 'pengurus_perizinan' %}" title="Verifikasi Perizinan" class="sidebar-nav-item {% if 'perizinan' in request.path %}active{% endif %}">
+          <i class="bi bi-file-earmark-check"></i> <span class="nav-label">Verifikasi Perizinan</span>
+        </a>
+        <a href="{% url 'laporan_kehadiran' %}" title="Laporan Kehadiran" class="sidebar-nav-item {% if 'laporan' in request.path %}active{% endif %}">
+          <i class="bi bi-file-earmark-bar-graph"></i> <span class="nav-label">Laporan Kehadiran</span>
+        </a>
+        <a href="{% url 'internal_pengumuman_list' %}" title="Pengumuman" class="sidebar-nav-item {% if 'pengumuman' in request.path %}active{% endif %}">
+          <i class="bi bi-megaphone"></i> <span class="nav-label">Pengumuman</span>
+        </a>
+
+      {# --- SANTRI MENU --- #}
+      {% elif request.user.role == 'SANTRI' %}
+        <div class="sidebar-menu-header">Menu Santri</div>
+        <a href="{% url 'santri_dashboard' %}" title="Dashboard" class="sidebar-nav-item {% if request.resolver_match.url_name == 'santri_dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="{% url 'santri_scan_qr' %}" title="Presensi QR Digital" class="sidebar-nav-item {% if 'scan-qr' in request.path %}active{% endif %}">
+          <i class="bi bi-qr-code-scan text-gold"></i> <span class="nav-label">Presensi QR Digital</span>
+        </a>
+        <a href="{% url 'santri_jadwal' %}" title="Jadwal Kegiatan" class="sidebar-nav-item {% if 'jadwal' in request.path %}active{% endif %}">
+          <i class="bi bi-clock"></i> <span class="nav-label">Jadwal Kegiatan</span>
+        </a>
+        <a href="{% url 'santri_riwayat_presensi' %}" title="Riwayat Kehadiran" class="sidebar-nav-item {% if 'riwayat' in request.path %}active{% endif %}">
+          <i class="bi bi-card-checklist"></i> <span class="nav-label">Riwayat Kehadiran</span>
+        </a>
+        <a href="{% url 'santri_perizinan' %}" title="Informasi Perizinan" class="sidebar-nav-item {% if 'perizinan' in request.path %}active{% endif %}">
+          <i class="bi bi-envelope-paper"></i> <span class="nav-label">Informasi Perizinan</span>
+        </a>
+        <a href="{% url 'internal_pengumuman_list' %}" title="Pengumuman" class="sidebar-nav-item {% if 'pengumuman' in request.path %}active{% endif %}">
+          <i class="bi bi-megaphone"></i> <span class="nav-label">Pengumuman</span>
+        </a>
+
+      {# --- ORANG TUA MENU --- #}
+      {% elif request.user.role == 'ORANG_TUA' %}
+        <div class="sidebar-menu-header">Monitoring Wali Santri</div>
+        <a href="{% url 'orang_tua_dashboard' %}" title="Dashboard" class="sidebar-nav-item {% if request.resolver_match.url_name == 'orang_tua_dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="{% url 'orang_tua_monitoring' %}" title="Monitoring Kehadiran Anak" class="sidebar-nav-item {% if 'monitoring' in request.path %}active{% endif %}">
+          <i class="bi bi-binoculars-fill text-gold"></i> <span class="nav-label">Monitoring Kehadiran Anak</span>
+        </a>
+        <a href="{% url 'orang_tua_riwayat' %}" title="Riwayat & Statistik" class="sidebar-nav-item {% if 'riwayat' in request.path %}active{% endif %}">
+          <i class="bi bi-clock-history"></i> <span class="nav-label">Riwayat & Statistik</span>
+        </a>
+        <a href="{% url 'orang_tua_pengajuan_izin' %}" title="Pengajuan Izin Anak" class="sidebar-nav-item {% if 'pengajuan-izin' in request.path %}active{% endif %}">
+          <i class="bi bi-file-earmark-plus-fill"></i> <span class="nav-label">Pengajuan Izin Anak</span>
+        </a>
+        <a href="{% url 'internal_pengumuman_list' %}" title="Pengumuman Pesantren" class="sidebar-nav-item {% if 'pengumuman' in request.path %}active{% endif %}">
+          <i class="bi bi-megaphone"></i> <span class="nav-label">Pengumuman Pesantren</span>
+        </a>
+      {% endif %}
+
+      <div class="sidebar-menu-header">Akun Saya</div>
+      <a href="{% url 'profile' %}" title="Profil Pengguna" class="sidebar-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <i class="bi bi-person-circle"></i> <span class="nav-label">Profil Pengguna</span>
+      </a>
+      <a href="{% url 'change_password' %}" title="Ubah Kata Sandi" class="sidebar-nav-item {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+        <i class="bi bi-key-fill"></i> <span class="nav-label">Ubah Kata Sandi</span>
+      </a>
+      <a href="{% url 'logout' %}" title="Keluar (Logout)" class="sidebar-nav-item text-danger">
+        <i class="bi bi-box-arrow-right text-danger"></i> <span class="nav-label">Keluar (Logout)</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="dashboard-main">
+    <!-- Sticky Top Navbar -->
+    <header class="dashboard-header">
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <!-- Mobile Offcanvas Toggle -->
+        <button id="sidebarToggle" class="btn btn-light d-lg-none border p-2" aria-label="Buka Menu">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <!-- Desktop Collapse Toggle -->
+        <button id="sidebarCollapseDesktop" class="btn btn-light d-none d-lg-inline-flex align-items-center justify-content-center border p-2" title="Ciutkan / Lebarkan Sidebar" aria-label="Toggle Sidebar">
+          <i class="bi bi-layout-sidebar-inset fs-5"></i>
+        </button>
+        <div class="d-flex align-items-center gap-2">
+          <span class="d-none d-md-inline text-muted small fw-medium">Waktu:</span>
+          <span id="liveClockWIB" class="badge bg-light text-dark border px-3 py-2 fw-semibold">Memuat waktu...</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <!-- Notifikasi Link -->
+        <a href="{% url 'notifikasi_list' %}" class="btn btn-light position-relative rounded-circle p-2 border" title="Notifikasi">
+          <i class="bi bi-bell-fill text-muted fs-5"></i>
+          {% if unread_notifikasi_count > 0 %}
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            {{ unread_notifikasi_count }}
+          </span>
+          {% endif %}
+        </a>
+
+        <!-- User Dropdown Menu -->
+        <div class="dropdown">
+          <button class="btn btn-light border rounded-pill d-flex align-items-center gap-2 px-3 py-1 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            {% if request.user.avatar %}
+              <img src="{{ request.user.avatar.url }}" alt="{{ request.user.username }}" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+            {% else %}
+              <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; font-weight: 600; font-size: 0.85rem;">
+                {{ request.user.username|make_list|first|upper }}
+              </div>
+            {% endif %}
+            <span class="d-none d-sm-inline fw-semibold small">{{ request.user.first_name|default:request.user.username }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-md border-0 mt-2" style="border-radius: var(--radius-md);">
+            <li class="px-3 py-2 border-bottom">
+              <div class="fw-bold text-dark small">{{ request.user.get_full_name|default:request.user.username }}</div>
+              <div class="text-muted" style="font-size: 0.75rem;">{{ request.user.email|default:request.user.username }}</div>
+              <span class="badge bg-light text-primary border mt-1">{{ request.user.get_role_display }}</span>
+            </li>
+            <li><a class="dropdown-item py-2 small" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i> Profil Akun</a></li>
+            <li><a class="dropdown-item py-2 small" href="{% url 'change_password' %}"><i class="bi bi-key me-2"></i> Ganti Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item py-2 small text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Keluar</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Body -->
+    <main class="dashboard-content">
+      <!-- Breadcrumb & Page Header -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+              <li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}" class="text-decoration-none">Beranda</a></li>
+              {% block breadcrumb %}
+              <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+              {% endblock %}
+            </ol>
+          </nav>
+          <h3 class="fw-bold m-0 text-dark-green">{% block page_title %}Dashboard{% endblock %}</h3>
+        </div>
+        <div>
+          {% block action_button %}{% endblock %}
+        </div>
+      </div>
+
+      <!-- Main Injected Content -->
+      {% block dashboard_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

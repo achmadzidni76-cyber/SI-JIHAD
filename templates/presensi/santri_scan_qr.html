@@ -1,0 +1,61 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Scan QR Presensi - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'santri_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Presensi QR Digital</li>
+{% endblock %}
+{% block page_title %}Presensi QR Digital Santri{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card-sijihad p-4">
+      <h6 class="fw-bold text-dark-green mb-3"><i class="bi bi-qr-code-scan me-2"></i>Pindai / Masukkan Token QR Sesi</h6>
+      <div id="reader" class="mb-3" style="width:100%;"></div>
+      <form method="post" action="{% url 'submit_presensi_qr' %}" id="qrForm">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Token QR Sesi Presensi</label>
+          <input type="text" name="qr_token" id="qrTokenInput" class="form-control" required placeholder="Scan QR atau tempel token sesi di sini...">
+        </div>
+        <button type="submit" class="btn btn-sijihad-primary w-100"><i class="bi bi-check-circle me-1"></i>Kirim Presensi</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card-sijihad p-4">
+      <h6 class="fw-bold text-dark-green mb-3"><i class="bi bi-broadcast me-2"></i>Sesi Aktif Hari Ini</h6>
+      {% for s in sesi_dibuka %}
+      <div class="p-3 rounded mb-2" style="background:#EAF3ED;">
+        <div class="fw-bold text-dark-green">{{ s.kegiatan.nama }}</div>
+        <div class="small text-muted">Batas Tepat Waktu: {{ s.batas_tepat_waktu|time:"H:i" }} WIB</div>
+        <div class="small text-muted">Kode: <code>{{ s.kode_sesi }}</code></div>
+      </div>
+      {% empty %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-calendar-x fs-1"></i>
+        <p class="mt-2 small">Tidak ada sesi presensi yang sedang dibuka hari ini.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof Html5QrcodeScanner !== 'undefined') {
+    const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 220 });
+    scanner.render(function(decodedText) {
+      document.getElementById('qrTokenInput').value = decodedText;
+      scanner.clear();
+      document.getElementById('qrForm').submit();
+    });
+  }
+});
+</script>
+{% endblock %}

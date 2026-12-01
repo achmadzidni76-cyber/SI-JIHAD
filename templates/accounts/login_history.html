@@ -1,0 +1,101 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Riwayat Percobaan Login - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Riwayat Login</li>
+{% endblock %}
+
+{% block page_title %}Riwayat Percobaan Login & Sesi Keamanan{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari username atau IP..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select bg-light">
+        <option value="">Semua Status</option>
+        <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>Berhasil (Success)</option>
+        <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>Gagal (Failed)</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'login_history' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad table-sm align-middle">
+      <thead>
+        <tr>
+          <th>Waktu (WIB)</th>
+          <th>Username Percobaan</th>
+          <th>Akun Terdaftar</th>
+          <th>Status Percobaan</th>
+          <th>Alamat IP</th>
+          <th>Browser / User Agent</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if page_obj %}
+          {% for h in page_obj %}
+          <tr>
+            <td class="text-nowrap small text-muted">{{ h.timestamp|date:"d/m/Y H:i:s" }}</td>
+            <td class="fw-bold">{{ h.username_attempted }}</td>
+            <td>
+              {% if h.user %}
+                <span class="badge bg-light text-primary border">{{ h.user.username }} ({{ h.user.role }})</span>
+              {% else %}
+                <span class="text-muted small">Tidak Terdaftar</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if h.status == 'SUCCESS' %}
+                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Berhasil</span>
+              {% else %}
+                <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Gagal</span>
+              {% endif %}
+            </td>
+            <td><code>{{ h.ip_address|default:'-' }}</code></td>
+            <td class="small text-muted" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ h.user_agent }}">
+              {{ h.user_agent|truncatechars:45 }}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">Belum ada riwayat percobaan login tercatat.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+    <div class="small text-muted">Total: {{ page_obj.paginator.count }} riwayat login</div>
+    <ul class="pagination pagination-sm m-0">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search }}&status={{ status_filter }}">Prev</a></li>
+      {% endif %}
+      {% for n in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == n %}active{% endif %}">
+          <a class="page-link" href="?page={{ n }}&q={{ search }}&status={{ status_filter }}">{{ n }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search }}&status={{ status_filter }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

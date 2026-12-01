@@ -1,0 +1,120 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Tahun Ajaran - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Tahun Ajaran</li>
+{% endblock %}
+
+{% block page_title %}Manajemen Tahun Ajaran & Semester{% endblock %}
+
+{% block action_button %}
+<button class="btn btn-sijihad-primary" data-bs-toggle="modal" data-bs-target="#addTAModal">
+  <i class="bi bi-plus-circle me-1"></i> Tambah Tahun Ajaran
+</button>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card-sijihad p-4">
+      <div class="table-responsive">
+        <table class="table table-sijihad align-middle">
+          <thead>
+            <tr>
+              <th>Tahun Ajaran</th>
+              <th>Semester</th>
+              <th>Tanggal Mulai</th>
+              <th>Tanggal Selesai</th>
+              <th>Status</th>
+              <th class="text-end">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if daftar_ta %}
+              {% for ta in daftar_ta %}
+              <tr>
+                <td class="fw-bold text-dark">{{ ta.nama }}</td>
+                <td>
+                  <span class="badge {% if ta.semester == 'GANJIL' %}bg-primary{% else %}bg-info text-dark{% endif %}">
+                    {{ ta.get_semester_display }}
+                  </span>
+                </td>
+                <td>{{ ta.tanggal_mulai|date:"d M Y" }}</td>
+                <td>{{ ta.tanggal_selesai|date:"d M Y" }}</td>
+                <td>
+                  {% if ta.is_active %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> AKTIF</span>
+                  {% else %}
+                    <span class="badge bg-light text-muted border">Tidak Aktif</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if not ta.is_active %}
+                    <a href="{% url 'tahun_ajaran_toggle' ta.id %}" class="btn btn-sm btn-outline-success me-1" title="Set Sebagai Aktif">
+                      <i class="bi bi-check-lg"></i> Aktifkan
+                    </a>
+                  {% endif %}
+                  <a href="{% url 'tahun_ajaran_delete' ta.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Apakah Anda yakin ingin menghapus tahun ajaran ini?')" title="Hapus">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">Belum ada data tahun ajaran. Silakan tambahkan.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah TA -->
+<div class="modal fade" id="addTAModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" class="modal-content">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-dark-green"><i class="bi bi-calendar-plus me-2"></i> Tambah Tahun Ajaran</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Nama Tahun Ajaran</label>
+          <input type="text" name="nama" class="form-control" placeholder="Contoh: 2026/2027" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Semester</label>
+          <select name="semester" class="form-select">
+            <option value="GANJIL">Semester Ganjil</option>
+            <option value="GENAP">Semester Genap</option>
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-bold">Tanggal Mulai</label>
+            <input type="date" name="tanggal_mulai" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-bold">Tanggal Selesai</label>
+            <input type="date" name="tanggal_selesai" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="is_active" id="isActiveSwitch" checked>
+          <label class="form-check-label small" for="isActiveSwitch">Tetapkan sebagai Tahun Ajaran Aktif</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-sijihad-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

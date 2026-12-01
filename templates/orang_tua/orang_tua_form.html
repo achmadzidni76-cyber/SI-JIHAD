@@ -1,0 +1,94 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}{{ action }} Orang Tua - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'orang_tua_list' %}">Data Orang Tua</a></li>
+<li class="breadcrumb-item active">{{ action }}</li>
+{% endblock %}
+{% block page_title %}{{ action }} Data Orang Tua / Wali{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-sijihad p-4">
+      {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% if action == 'Tambah' %}
+        <h6 class="fw-bold mb-3" style="color:#176B45;border-bottom:2px solid #EAF3ED;padding-bottom:8px;">Akun Login</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">ID Orang Tua <span class="text-danger">*</span></label>
+            <input type="text" name="id_orang_tua" class="form-control" required placeholder="Contoh: OT-001">
+            <div class="form-text">Akan digunakan sebagai username login</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Info</label>
+            <div class="alert alert-info small mb-0"><i class="bi bi-info-circle me-1"></i>Password default: <strong>orangtua123</strong></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <h6 class="fw-bold mb-3" style="color:#176B45;border-bottom:2px solid #EAF3ED;padding-bottom:8px;">Data Pribadi</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+            <input type="text" name="nama" class="form-control" value="{{ ot.nama|default:'' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Nomor WhatsApp <span class="text-danger">*</span></label>
+            <input type="text" name="nomor_telepon" class="form-control" value="{{ ot.nomor_telepon|default:'' }}" required placeholder="08xxx">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ ot.email|default:'' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Pekerjaan</label>
+            <input type="text" name="pekerjaan" class="form-control" value="{{ ot.pekerjaan|default:'' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Alamat Lengkap</label>
+            <textarea name="alamat" class="form-control" rows="2">{{ ot.alamat|default:'' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Hubungan</label>
+            <select name="hubungan" class="form-select">
+              {% for val, label in hubungan_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if action == 'Edit' %}
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="is_verified" id="is_verified" {% if ot.is_verified %}checked{% endif %} style="transform:scale(1.3);">
+              <label class="form-check-label ms-2 small fw-semibold" for="is_verified">Terverifikasi</label>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <h6 class="fw-bold mb-3 mt-4" style="color:#176B45;border-bottom:2px solid #EAF3ED;padding-bottom:8px;">Hubungkan dengan Santri</h6>
+        <div class="row g-2">
+          <div class="col-12">
+            <select name="santri_anak" class="form-select" multiple style="min-height:120px;">
+              {% for s in daftar_santri %}
+              <option value="{{ s.id }}" {% if s.id in connected_santri_ids %}selected{% endif %}>{{ s.nama_lengkap }} ({{ s.nis }})</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Tahan Ctrl untuk memilih lebih dari satu anak.</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-sijihad-primary"><i class="bi bi-check-circle me-1"></i>Simpan</button>
+          <a href="{% url 'orang_tua_list' %}" class="btn btn-light border">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

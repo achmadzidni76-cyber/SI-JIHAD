@@ -1,0 +1,243 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Dashboard Admin - {{ SYSTEM_NAME }}{% endblock %}
+{% block page_title %}Dashboard Admin{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Welcome Banner -->
+<div class="alert border-0 mb-4" style="background: linear-gradient(135deg, #123B2A 0%, #176B45 100%); color: white; border-radius: 16px;">
+  <div class="d-flex align-items-center">
+    <div class="me-3"><i class="bi bi-grid-1x2-fill" style="font-size:2.5rem;color:#D6AE55;"></i></div>
+    <div>
+      <h5 class="mb-1 fw-bold text-white">Selamat datang, {{ request.user.get_full_name|default:request.user.username }}!</h5>
+      <p class="mb-0 opacity-75">Kelola seluruh aktivitas pesantren dari sini.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Row 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+      <div class="card-body text-center py-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:44px;height:44px;background:#EAF3ED;">
+          <i class="bi bi-people-fill" style="color:#176B45;font-size:1.2rem;"></i>
+        </div>
+        <div class="fw-bold fs-4" style="color:#123B2A;">{{ total_santri_aktif }}</div>
+        <div class="text-muted small">Santri Aktif</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+      <div class="card-body text-center py-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:44px;height:44px;background:#fff8e7;">
+          <i class="bi bi-person-badge-fill" style="color:#D6AE55;font-size:1.2rem;"></i>
+        </div>
+        <div class="fw-bold fs-4" style="color:#123B2A;">{{ total_pengurus }}</div>
+        <div class="text-muted small">Pengurus</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+      <div class="card-body text-center py-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:44px;height:44px;background:#e8f4fd;">
+          <i class="bi bi-house-heart-fill" style="color:#0d6efd;font-size:1.2rem;"></i>
+        </div>
+        <div class="fw-bold fs-4" style="color:#123B2A;">{{ total_orang_tua }}</div>
+        <div class="text-muted small">Orang Tua</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+      <div class="card-body text-center py-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:44px;height:44px;background:#EAF3ED;">
+          <i class="bi bi-building" style="color:#176B45;font-size:1.2rem;"></i>
+        </div>
+        <div class="fw-bold fs-4" style="color:#123B2A;">{{ total_kelas }}</div>
+        <div class="text-muted small">Kelas</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+      <div class="card-body text-center py-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:44px;height:44px;background:#fff8e7;">
+          <i class="bi bi-door-closed" style="color:#D6AE55;font-size:1.2rem;"></i>
+        </div>
+        <div class="fw-bold fs-4" style="color:#123B2A;">{{ total_kamar }}</div>
+        <div class="text-muted small">Kamar</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+      <div class="card-body text-center py-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:44px;height:44px;background:#fce8e8;">
+          <i class="bi bi-calendar-event-fill" style="color:#dc3545;font-size:1.2rem;"></i>
+        </div>
+        <div class="fw-bold fs-4" style="color:#123B2A;">{{ total_kegiatan }}</div>
+        <div class="text-muted small">Kegiatan</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Kehadiran Hari Ini -->
+<div class="row g-3 mb-4 row-cols-2 row-cols-sm-3 row-cols-md-5">
+  <div class="col-12 w-100" style="flex: 0 0 100%; max-width: 100%;"><h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clock-history me-2" style="color:#D6AE55;"></i>Kehadiran Hari Ini</h6></div>
+  <div class="col">
+    <div class="card-stat text-center h-100" style="border-top:4px solid #176B45 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#176B45;">{{ hadir_hari_ini }}</div><div class="small text-muted">Hadir</div></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card-stat text-center h-100" style="border-top:4px solid #D6AE55 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#D6AE55;">{{ terlambat_hari_ini }}</div><div class="small text-muted">Terlambat</div></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card-stat text-center h-100" style="border-top:4px solid #0dcaf0 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#0dcaf0;">{{ izin_hari_ini }}</div><div class="small text-muted">Izin</div></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card-stat text-center h-100" style="border-top:4px solid #ffc107 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#ffc107;">{{ sakit_hari_ini }}</div><div class="small text-muted">Sakit</div></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card-stat text-center h-100" style="border-top:4px solid #dc3545 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#dc3545;">{{ alfa_hari_ini }}</div><div class="small text-muted">Alfa</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-bar-chart-fill me-2" style="color:#176B45;"></i>Statistik Kehadiran 7 Hari Terakhir</h6>
+      </div>
+      <div class="card-body px-4 pb-4"><canvas id="weeklyChart" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-pie-chart-fill me-2" style="color:#D6AE55;"></i>Distribusi Hari Ini</h6>
+      </div>
+      <div class="card-body px-4 pb-4">
+        <canvas id="doughnutChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Sessions & Pending Izin -->
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-camera-video-fill me-2" style="color:#176B45;"></i>Sesi Presensi Terbaru</h6>
+        <a href="{% url 'sesi_presensi_list' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Semua</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background:#F5F7F6;"><tr>
+              <th class="ps-4 py-3 small fw-semibold text-muted">Kegiatan</th>
+              <th class="py-3 small fw-semibold text-muted">Tanggal</th>
+              <th class="py-3 small fw-semibold text-muted">Status</th>
+              <th class="py-3 small fw-semibold text-muted">Hadir</th>
+            </tr></thead>
+            <tbody>
+              {% for sesi in sesi_terbaru %}
+              <tr>
+                <td class="ps-4 py-3 small fw-semibold">{{ sesi.kegiatan.nama }}</td>
+                <td class="py-3 small">{{ sesi.tanggal|date:"d M Y" }}</td>
+                <td class="py-3">
+                  {% if sesi.status == 'DIBUKA' %}<span class="badge" style="background:#EAF3ED;color:#176B45;">● Aktif</span>
+                  {% elif sesi.status == 'DITUTUP' %}<span class="badge bg-secondary">Ditutup</span>
+                  {% elif sesi.status == 'DIFINALISASI' %}<span class="badge bg-dark">Final</span>
+                  {% else %}<span class="badge bg-warning text-dark">Draft</span>{% endif %}
+                </td>
+                <td class="py-3 small fw-bold" style="color:#176B45;">{{ sesi.total_hadir }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-4">Belum ada sesi presensi</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clipboard2-check-fill me-2" style="color:#D6AE55;"></i>Izin Menunggu</h6>
+        <a href="{% url 'perizinan_admin_list' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Semua</a>
+      </div>
+      <div class="card-body">
+        {% for izin in perizinan_menunggu %}
+        <div class="d-flex align-items-center mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width:38px;height:38px;background:#EAF3ED;">
+            <i class="bi bi-person" style="color:#176B45;"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold small">{{ izin.santri.nama_lengkap }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ izin.get_jenis_izin_display }} &bull; {{ izin.tanggal_mulai|date:"d M" }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-3">
+          <i class="bi bi-check-circle" style="font-size:2rem;color:#176B45;"></i>
+          <p class="mt-2 small">Tidak ada izin menunggu</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Weekly chart
+  const weeklyCtx = document.getElementById('weeklyChart');
+  if (weeklyCtx) {
+    new Chart(weeklyCtx.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: {{ labels_mingguan_json|safe }},
+        datasets: [
+          { label: 'Hadir', data: {{ data_hadir_mingguan_json|safe }}, backgroundColor: '#176B45', borderRadius: 6 },
+          { label: 'Terlambat', data: {{ data_terlambat_mingguan_json|safe }}, backgroundColor: '#D6AE55', borderRadius: 6 },
+          { label: 'Alfa', data: {{ data_alfa_mingguan_json|safe }}, backgroundColor: '#dc3545', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+  }
+
+  // Doughnut chart
+  const doughnutCtx = document.getElementById('doughnutChart');
+  if (doughnutCtx) {
+    new Chart(doughnutCtx.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alfa'],
+        datasets: [{ data: {{ doughnut_data_json|safe }}, backgroundColor: ['#176B45', '#D6AE55', '#0dcaf0', '#ffc107', '#dc3545'], borderWidth: 0, hoverOffset: 8 }]
+      },
+      options: { responsive: true, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+    });
+  }
+});
+</script>
+{% endblock %}

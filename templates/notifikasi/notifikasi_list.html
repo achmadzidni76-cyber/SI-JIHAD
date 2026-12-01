@@ -1,0 +1,29 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Notifikasi - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Notifikasi</li>
+{% endblock %}
+{% block page_title %}Pusat Notifikasi{% endblock %}
+
+{% block action_button %}
+<a href="{% url 'notifikasi_mark_all_read' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-check2-all me-1"></i>Tandai Semua Dibaca</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  {% for n in page_obj %}
+  <div class="d-flex justify-content-between align-items-center p-3 mb-2 rounded {% if not n.is_read %}bg-light-green{% else %}border{% endif %}">
+    <div>
+      <div class="fw-bold text-dark-green">{{ n.judul }} {% if not n.is_read %}<span class="badge bg-danger ms-1">Baru</span>{% endif %}</div>
+      <div class="small text-muted">{{ n.pesan }}</div>
+      <div class="text-muted" style="font-size:0.75rem;">{{ n.created_at|date:"d M Y H:i" }}</div>
+    </div>
+    <a href="{% url 'notifikasi_mark_read' n.id %}" class="btn btn-sm btn-sijihad-primary">Buka</a>
+  </div>
+  {% empty %}
+  <div class="text-center py-5 text-muted"><i class="bi bi-bell-slash fs-1"></i><p class="mt-2">Tidak ada notifikasi.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

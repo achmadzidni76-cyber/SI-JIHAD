@@ -1,0 +1,156 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Data Santri - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Data Santri</li>
+{% endblock %}
+
+{% block page_title %}Manajemen Data Santri Pesantren{% endblock %}
+
+{% block action_button %}
+<div class="d-flex gap-2">
+  <a href="{% url 'santri_export_excel' %}" class="btn btn-outline-success">
+    <i class="bi bi-file-earmark-excel me-1"></i> Ekspor Excel
+  </a>
+  <a href="{% url 'santri_add' %}" class="btn btn-sijihad-primary">
+    <i class="bi bi-person-plus me-1"></i> Tambah Santri Baru
+  </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <!-- Search & Filter Options -->
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari NIS, nama, alamat..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="kelas" class="form-select bg-light">
+        <option value="">Semua Kelas</option>
+        {% for k in daftar_kelas %}
+          <option value="{{ k.id }}" {% if kelas_id == k.id|stringformat:'i' %}selected{% endif %}>{{ k.nama_kelas }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="kamar" class="form-select bg-light">
+        <option value="">Semua Kamar Asrama</option>
+        {% for km in daftar_kamar %}
+          <option value="{{ km.id }}" {% if kamar_id == km.id|stringformat:'i' %}selected{% endif %}>{{ km.nama_kamar }} ({{ km.gedung }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'santri_list' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead>
+        <tr>
+          <th>Santri</th>
+          <th>NIS</th>
+          <th>Kelas</th>
+          <th>Kamar Asrama</th>
+          <th>Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if page_obj %}
+          {% for s in page_obj %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                {% if s.foto %}
+                  <img src="{{ s.foto.url }}" class="rounded-circle" style="width: 42px; height: 42px; object-fit: cover;">
+                {% else %}
+                  <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-weight: 700;">
+                    {{ s.nama_lengkap|make_list|first|upper }}
+                  </div>
+                {% endif %}
+                <div>
+                  <a href="{% url 'santri_detail' s.id %}" class="fw-bold text-dark text-decoration-none">
+                    {{ s.nama_lengkap }}
+                  </a>
+                  <div class="small text-muted">{{ s.tempat_lahir }}, {{ s.tanggal_lahir|date:"d M Y" }} &bull; {{ s.get_jenis_kelamin_display }}</div>
+                </div>
+              </div>
+            </td>
+            <td><code>{{ s.nis }}</code></td>
+            <td>
+              {% if s.kelas %}
+                <span class="badge bg-light-green text-primary-green">{{ s.kelas.nama_kelas }}</span>
+              {% else %}
+                <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.kamar %}
+                <span class="badge bg-light text-dark border">{{ s.kamar.nama_kamar }}</span>
+              {% else %}
+                <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.status == 'AKTIF' %}
+                <span class="badge bg-success">Aktif</span>
+              {% elif s.status == 'LULUS' %}
+                <span class="badge bg-primary">Lulus</span>
+              {% elif s.status == 'MUTASI' %}
+                <span class="badge bg-warning text-dark">Mutasi</span>
+              {% else %}
+                <span class="badge bg-secondary">Nonaktif</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'santri_detail' s.id %}" class="btn btn-sm btn-light border" title="Detail Kartu Santri">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{% url 'santri_edit' s.id %}" class="btn btn-sm btn-outline-primary" title="Edit Data">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'santri_toggle_status' s.id %}" class="btn btn-sm {% if s.status == 'AKTIF' %}btn-outline-danger{% else %}btn-outline-success{% endif %}" onclick="return confirm('Ubah status santri {{ s.nama_lengkap }}?')" title="Ubah Status">
+                {% if s.status == 'AKTIF' %}<i class="bi bi-slash-circle"></i>{% else %}<i class="bi bi-check-circle"></i>{% endif %}
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">Tidak ada data santri ditemukan.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+    <div class="small text-muted">Menampilkan {{ page_obj.start_index }} - {{ page_obj.end_index }} dari {{ page_obj.paginator.count }} santri</div>
+    <ul class="pagination pagination-sm m-0">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search }}&kelas={{ kelas_id }}&kamar={{ kamar_id }}">Prev</a></li>
+      {% endif %}
+      {% for n in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == n %}active{% endif %}">
+          <a class="page-link" href="?page={{ n }}&q={{ search }}&kelas={{ kelas_id }}&kamar={{ kamar_id }}">{{ n }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search }}&kelas={{ kelas_id }}&kamar={{ kamar_id }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

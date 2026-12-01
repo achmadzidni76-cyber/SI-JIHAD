@@ -1,0 +1,41 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Kategori Kegiatan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'kegiatan_list' %}">Kegiatan</a></li>
+<li class="breadcrumb-item active">Kategori</li>
+{% endblock %}
+{% block page_title %}Kategori Kegiatan{% endblock %}
+
+{% block action_button %}
+<a href="{% url 'kategori_kegiatan_add' %}" class="btn btn-sijihad-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Kategori</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Nama Kategori</th>
+        <th>Deskripsi</th>
+        <th>Warna</th>
+        <th>Jumlah Kegiatan</th>
+        <th class="text-end">Aksi</th>
+      </tr></thead>
+      <tbody>
+        {% for kat in page_obj %}
+        <tr>
+          <td class="fw-bold">{{ kat.nama }}</td>
+          <td class="small text-muted">{{ kat.deskripsi|default:"-"|truncatechars:50 }}</td>
+          <td><span class="badge" style="background:{{ kat.warna_label }};">{{ kat.warna_label }}</span></td>
+          <td class="small fw-bold text-primary-green">{{ kat.daftar_kegiatan.count }}</td>
+          <td class="text-end"><a href="{% url 'kategori_kegiatan_edit' kat.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada kategori kegiatan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

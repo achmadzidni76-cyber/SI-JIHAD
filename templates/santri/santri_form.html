@@ -1,0 +1,124 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}{{ action }} Data Santri - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'santri_list' %}">Data Santri</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ action }} Santri</li>
+{% endblock %}
+
+{% block page_title %}{{ action }} Data Santri{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h5 class="fw-bold text-dark-green mb-3 border-bottom pb-2">Informasi Identitas Pokok</h5>
+    
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Nomor Induk Santri (NIS) <span class="text-danger">*</span></label>
+        <input type="text" name="nis" class="form-control" value="{{ santri.nis|default:'' }}" {% if action == 'Edit' %}readonly{% endif %} placeholder="Contoh: 202601001" required>
+        <small class="text-muted">NIS digunakan juga sebagai username login default santri.</small>
+      </div>
+
+      <div class="col-md-8">
+        <label class="form-label small fw-bold">Nama Lengkap Santri <span class="text-danger">*</span></label>
+        <input type="text" name="nama_lengkap" class="form-control" value="{{ santri.nama_lengkap|default:'' }}" placeholder="Nama sesuai ijazah/akta" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Tempat Lahir</label>
+        <input type="text" name="tempat_lahir" class="form-control" value="{{ santri.tempat_lahir|default:'' }}" placeholder="Kota / Kabupaten Lahir">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Tanggal Lahir <span class="text-danger">*</span></label>
+        <input type="date" name="tanggal_lahir" class="form-control" value="{{ santri.tanggal_lahir|date:'Y-m-d'|default:'' }}" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Jenis Kelamin</label>
+        <select name="jenis_kelamin" class="form-select">
+          <option value="L" {% if santri.jenis_kelamin == 'L' %}selected{% endif %}>Laki-laki</option>
+          <option value="P" {% if santri.jenis_kelamin == 'P' %}selected{% endif %}>Perempuan</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold">Nomor WhatsApp / HP</label>
+        <input type="text" name="nomor_telepon" class="form-control" value="{{ santri.nomor_telepon|default:'' }}" placeholder="08xxxxxxxxxx">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold">Tanggal Masuk Pesantren</label>
+        <input type="date" name="tanggal_masuk" class="form-control" value="{{ santri.tanggal_masuk|date:'Y-m-d'|default:'' }}">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-bold">Alamat Lengkap Asal Santri</label>
+        <textarea name="alamat" class="form-control" rows="2" placeholder="Desa, RT/RW, Kecamatan, Kabupaten/Kota, Provinsi">{{ santri.alamat|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <h5 class="fw-bold text-dark-green mb-3 border-bottom pb-2">Penempatan Akademik & Asrama</h5>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Kelas Diniyah</label>
+        <select name="kelas" class="form-select">
+          <option value="">-- Pilih Kelas --</option>
+          {% for k in daftar_kelas %}
+            <option value="{{ k.id }}" {% if santri.kelas_id == k.id %}selected{% endif %}>{{ k.nama_kelas }} ({{ k.tingkat }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Kamar Asrama</label>
+        <select name="kamar" class="form-select">
+          <option value="">-- Pilih Kamar --</option>
+          {% for km in daftar_kamar %}
+            <option value="{{ km.id }}" {% if santri.kamar_id == km.id %}selected{% endif %}>{{ km.nama_kamar }} - {{ km.gedung }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Tahun Ajaran Terdaftar</label>
+        <select name="tahun_ajaran" class="form-select">
+          {% for ta in daftar_ta %}
+            <option value="{{ ta.id }}" {% if santri.tahun_ajaran_id == ta.id or ta.is_active %}selected{% endif %}>{{ ta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if action == 'Edit' %}
+      <div class="col-md-6">
+        <label class="form-label small fw-bold">Status Santri</label>
+        <select name="status" class="form-select">
+          <option value="AKTIF" {% if santri.status == 'AKTIF' %}selected{% endif %}>Aktif</option>
+          <option value="LULUS" {% if santri.status == 'LULUS' %}selected{% endif %}>Lulus</option>
+          <option value="MUTASI" {% if santri.status == 'MUTASI' %}selected{% endif %}>Mutasi</option>
+          <option value="NONAKTIF" {% if santri.status == 'NONAKTIF' %}selected{% endif %}>Nonaktif</option>
+        </select>
+      </div>
+      {% endif %}
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold">Pas Foto Santri</label>
+        <input type="file" name="foto" class="form-control" accept="image/*">
+        <small class="text-muted">Format JPG/PNG. Ukuran 3x4 atau formal pesantren.</small>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between pt-3 border-top">
+      <a href="{% url 'santri_list' %}" class="btn btn-outline-secondary">Batal</a>
+      <button type="submit" class="btn btn-sijihad-primary px-4">
+        <i class="bi bi-save me-1"></i> Simpan Data Santri
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

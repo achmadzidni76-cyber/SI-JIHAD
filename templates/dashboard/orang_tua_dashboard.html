@@ -1,0 +1,154 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Dashboard Orang Tua - {{ SYSTEM_NAME }}{% endblock %}
+{% block page_title %}Dashboard Orang Tua / Wali{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="alert border-0 mb-4" style="background:linear-gradient(135deg,#123B2A,#176B45);color:white;border-radius:16px;">
+  <div class="d-flex align-items-center">
+    <div class="me-3"><i class="bi bi-house-heart-fill" style="font-size:2.5rem;color:#D6AE55;"></i></div>
+    <div>
+      <h5 class="mb-1 fw-bold text-white">Assalamu'alaikum, {{ request.user.get_full_name|default:request.user.username }}!</h5>
+      <p class="mb-0 opacity-75">Pantau perkembangan dan kehadiran putra/putri Anda.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Anak Selector -->
+{% if daftar_relasi.count > 1 %}
+<div class="card border-0 shadow-sm mb-4" style="border-radius:14px;">
+  <div class="card-body py-3">
+    <div class="d-flex align-items-center flex-wrap gap-2">
+      <span class="text-muted small me-2"><i class="bi bi-people me-1"></i>Pilih anak:</span>
+      {% for rel in daftar_relasi %}
+      <a href="?santri_id={{ rel.santri.id }}" class="btn btn-sm {% if rel.santri == selected_santri %}text-white{% endif %}" style="{% if rel.santri == selected_santri %}background:#176B45;{% else %}background:#EAF3ED;color:#176B45;{% endif %}border-radius:20px;">
+        {{ rel.santri.nama_lengkap }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if selected_santri %}
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:16px;">
+      <div class="card-body py-4">
+        {% if selected_santri.foto %}
+        <img src="{{ selected_santri.foto.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:3px solid #176B45;">
+        {% else %}
+        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;background:#EAF3ED;border:3px solid #176B45;">
+          <i class="bi bi-person-fill" style="font-size:2.5rem;color:#176B45;"></i>
+        </div>
+        {% endif %}
+        <h5 class="fw-bold mb-1" style="color:#123B2A;">{{ selected_santri.nama_lengkap }}</h5>
+        <div class="badge mb-2" style="background:#EAF3ED;color:#176B45;">NIS: {{ selected_santri.nis }}</div>
+        <div class="text-muted small">{{ selected_santri.kelas.nama_kelas|default:"Belum ada kelas" }}</div>
+        <div class="text-muted small">Kamar: {{ selected_santri.kamar.nama_kamar|default:"-" }}</div>
+        <div class="mt-3">
+          <a href="{% url 'orang_tua_monitoring' %}?santri_id={{ selected_santri.id }}" class="btn btn-sm w-100" style="background:#176B45;color:white;border-radius:10px;">
+            <i class="bi bi-eye me-1"></i>Monitoring Lengkap
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #176B45 !important;">
+          <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#176B45;">{{ total_hadir }}</div><div class="small text-muted">Hadir</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #D6AE55 !important;">
+          <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#D6AE55;">{{ total_terlambat }}</div><div class="small text-muted">Terlambat</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #0dcaf0 !important;">
+          <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#0dcaf0;">{{ total_izin }}</div><div class="small text-muted">Izin</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #dc3545 !important;">
+          <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#dc3545;">{{ total_alfa }}</div><div class="small text-muted">Alfa</div></div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius:14px;">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold small">Persentase Kehadiran</span>
+              <span class="fw-bold" style="color:#176B45;">{{ persentase_kehadiran }}%</span>
+            </div>
+            <div class="progress" style="height:10px;border-radius:10px;">
+              <div class="progress-bar" style="width:{{ persentase_kehadiran }}%;background:{% if persentase_kehadiran >= 80 %}#176B45{% elif persentase_kehadiran >= 60 %}#D6AE55{% else %}#dc3545{% endif %};"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clock-history me-2" style="color:#D6AE55;"></i>Riwayat Presensi Terakhir</h6>
+        <a href="{% url 'orang_tua_riwayat' %}?santri_id={{ selected_santri.id }}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Semua</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background:#F5F7F6;"><tr>
+              <th class="ps-4 py-3 small fw-semibold text-muted">Kegiatan</th>
+              <th class="py-3 small fw-semibold text-muted">Tanggal</th>
+              <th class="py-3 small fw-semibold text-muted">Status</th>
+            </tr></thead>
+            <tbody>
+              {% for p in riwayat_presensi %}
+              <tr>
+                <td class="ps-4 py-3 small">{{ p.sesi.kegiatan.nama }}</td>
+                <td class="py-3 small">{{ p.sesi.tanggal|date:"d M Y" }}</td>
+                <td class="py-3">
+                  {% if p.status == 'HADIR' %}<span class="badge" style="background:#EAF3ED;color:#176B45;">Hadir</span>
+                  {% elif p.status == 'TERLAMBAT' %}<span class="badge" style="background:#fff8e7;color:#D6AE55;">Terlambat</span>
+                  {% elif p.status == 'IZIN' %}<span class="badge" style="background:#e8f4fd;color:#0d6efd;">Izin</span>
+                  {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+                  {% else %}<span class="badge bg-danger">Alfa</span>{% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-4">Belum ada riwayat</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-envelope-paper me-2" style="color:#176B45;"></i>Pengajuan Izin</h6>
+        <a href="{% url 'orang_tua_pengajuan_izin' %}" class="btn btn-sm" style="background:#176B45;color:white;">+ Ajukan Izin</a>
+      </div>
+      <div class="card-body">
+        <div class="text-center text-muted py-3">
+          <i class="bi bi-envelope-paper" style="font-size:2rem;color:#D6AE55;"></i>
+          <p class="mt-2 small">Gunakan tombol di atas untuk mengajukan izin.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>Data anak belum terhubung. Hubungi admin untuk menghubungkan akun dengan data santri.</div>
+{% endif %}
+{% endblock %}

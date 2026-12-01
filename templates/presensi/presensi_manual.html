@@ -1,0 +1,77 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Presensi Manual - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Presensi Manual</li>
+{% endblock %}
+{% block page_title %}Input & Koreksi Presensi Manual{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+<div class="card-sijihad p-4 mb-4">
+  <form method="GET" class="row g-2 align-items-center">
+    <div class="col-md-3"><label class="form-label small fw-semibold m-0">Pilih Sesi Aktif:</label></div>
+    <div class="col-md-6">
+      <select name="sesi" class="form-select" onchange="this.form.submit()">
+        <option value="">-- Pilih Sesi Presensi --</option>
+        {% for s in sesi_aktif %}
+        <option value="{{ s.id }}" {% if sesi and sesi.id == s.id %}selected{% endif %}>{{ s.kegiatan.nama }} ({{ s.kode_sesi }})</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if sesi %}
+<div class="card-sijihad p-4">
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Santri</th>
+        <th>Kelas / Kamar</th>
+        <th>Status Saat Ini</th>
+        <th>Ubah Status & Alasan</th>
+      </tr></thead>
+      <tbody>
+        {% for p in daftar_presensi %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ p.santri.nama_lengkap }}</div>
+            <code class="small">{{ p.santri.nis }}</code>
+          </td>
+          <td class="small">{{ p.santri.kelas.nama_kelas|default:"-" }} / {{ p.santri.kamar.nama_kamar|default:"-" }}</td>
+          <td>
+            {% if p.status == 'HADIR' %}<span class="badge bg-success">Hadir</span>
+            {% elif p.status == 'TERLAMBAT' %}<span class="badge bg-warning text-dark">Terlambat</span>
+            {% elif p.status == 'IZIN' %}<span class="badge bg-info text-dark">Izin</span>
+            {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+            {% elif p.status == 'ALFA' %}<span class="badge bg-danger">Alfa</span>
+            {% else %}<span class="badge bg-secondary">Belum Presensi</span>{% endif %}
+          </td>
+          <td>
+            <form method="post" class="d-flex gap-2 align-items-center">
+              {% csrf_token %}
+              <input type="hidden" name="presensi_id" value="{{ p.id }}">
+              <select name="status" class="form-select form-select-sm" style="max-width:160px;">
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if p.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="alasan" class="form-control form-control-sm" placeholder="Alasan perubahan..." value="{{ p.keterangan }}">
+              <button type="submit" class="btn btn-sm btn-sijihad-primary">Simpan</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center py-4 text-muted">Tidak ada data santri pada sesi ini.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">Tidak ada sesi presensi yang sedang dibuka saat ini.</div>
+{% endif %}
+{% endblock %}

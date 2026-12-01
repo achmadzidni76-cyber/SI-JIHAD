@@ -1,0 +1,239 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Detail Santri - {{ santri.nama_lengkap }} - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'santri_list' %}">Data Santri</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ santri.nama_lengkap }}</li>
+{% endblock %}
+
+{% block page_title %}Kartu & Profil Santri{% endblock %}
+
+{% block action_button %}
+<div class="d-flex gap-2">
+  <a href="{% url 'santri_edit' santri.id %}" class="btn btn-outline-primary">
+    <i class="bi bi-pencil me-1"></i> Edit Data
+  </a>
+  <button onclick="window.print()" class="btn btn-light border">
+    <i class="bi bi-printer me-1"></i> Cetak Kartu
+  </button>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <!-- ID Card Column -->
+  <div class="col-lg-4">
+    <div class="card-sijihad p-4 text-center bg-white border-top border-4 border-primary-green">
+      <div class="mb-3">
+        {% if santri.foto %}
+          <img src="{{ santri.foto.url }}" alt="{{ santri.nama_lengkap }}" class="rounded-3 shadow-sm border border-2 border-primary-green" style="width: 140px; height: 160px; object-fit: cover;">
+        {% else %}
+          <div class="bg-gradient-sijihad text-white rounded-3 d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 140px; height: 160px; font-size: 3rem; font-weight: 700;">
+            {{ santri.nama_lengkap|make_list|first|upper }}
+          </div>
+        {% endif %}
+      </div>
+
+      <h5 class="fw-bold text-dark-green mb-1">{{ santri.nama_lengkap }}</h5>
+      <div class="badge bg-light text-dark border px-3 py-1 fs-6 mb-2">NIS: {{ santri.nis }}</div>
+      <div>
+        <span class="badge {% if santri.status == 'AKTIF' %}bg-success{% else %}bg-secondary{% endif %}">
+          {{ santri.get_status_display }}
+        </span>
+      </div>
+
+      <!-- QR Code Token Card for Scanning -->
+      <div class="p-3 my-3 bg-light rounded-3 border">
+        <div class="small text-muted fw-bold mb-2">KODE TOKEN PRESENSI SANTRI</div>
+        <div class="d-inline-block p-2 bg-white rounded border">
+          <!-- Inline QR Representation -->
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ santri.qr_code_token }}" alt="QR Token" class="img-fluid" style="width: 120px; height: 120px;">
+        </div>
+        <div class="mt-2 text-muted" style="font-size: 0.72rem; word-break: break-all;">
+          Token: <code>{{ santri.qr_code_token|slice:":16" }}...</code>
+        </div>
+      </div>
+
+      <ul class="list-group list-group-flush text-start small border-top pt-2">
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Kelas:</span>
+          <strong>{{ santri.kelas.nama_kelas|default:'-' }}</strong>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Kamar Asrama:</span>
+          <strong>{{ santri.kamar.nama_kamar|default:'-' }}</strong>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Tahun Masuk:</span>
+          <span>{{ santri.tahun_ajaran.nama|default:'-' }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Detail Information & History Tabs -->
+  <div class="col-lg-8">
+    <div class="card-sijihad p-4">
+      <ul class="nav nav-pills mb-4 border-bottom pb-3" id="santriDetailTab" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" id="bio-tab" data-bs-toggle="tab" data-bs-target="#tab-bio" type="button">
+            <i class="bi bi-person me-1"></i> Biodata Lengkap
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="riwayat-tab" data-bs-toggle="tab" data-bs-target="#tab-riwayat" type="button">
+            <i class="bi bi-clock-history me-1"></i> Riwayat Kelas & Kamar
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="wali-tab" data-bs-toggle="tab" data-bs-target="#tab-wali" type="button">
+            <i class="bi bi-people me-1"></i> Orang Tua / Wali
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="presensi-tab" data-bs-toggle="tab" data-bs-target="#tab-presensi" type="button">
+            <i class="bi bi-card-checklist me-1"></i> Catatan Presensi
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Tab 1: Biodata -->
+        <div class="tab-pane fade show active" id="tab-bio">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="text-muted small d-block">Tempat, Tanggal Lahir</label>
+              <strong>{{ santri.tempat_lahir }}, {{ santri.tanggal_lahir|date:"d F Y" }}</strong>
+            </div>
+            <div class="col-sm-6">
+              <label class="text-muted small d-block">Jenis Kelamin</label>
+              <strong>{{ santri.get_jenis_kelamin_display }}</strong>
+            </div>
+            <div class="col-sm-6">
+              <label class="text-muted small d-block">Nomor Telepon / WhatsApp</label>
+              <strong>{{ santri.nomor_telepon|default:'-' }}</strong>
+            </div>
+            <div class="col-sm-6">
+              <label class="text-muted small d-block">Tanggal Masuk</label>
+              <strong>{{ santri.tanggal_masuk|date:"d F Y" }}</strong>
+            </div>
+            <div class="col-12">
+              <label class="text-muted small d-block">Alamat Lengkap</label>
+              <strong>{{ santri.alamat }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Riwayat Kelas & Kamar -->
+        <div class="tab-pane fade" id="tab-riwayat">
+          <h6 class="fw-bold text-dark-green mb-2">Riwayat Perpindahan Kelas</h6>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm table-bordered">
+              <thead class="table-light">
+                <tr><th>Kelas</th><th>Tahun Ajaran</th><th>Mulai Sejak</th><th>Keterangan</th></tr>
+              </thead>
+              <tbody>
+                {% if riwayat_kelas %}
+                  {% for rk in riwayat_kelas %}
+                  <tr>
+                    <td>{{ rk.kelas.nama_kelas }}</td>
+                    <td>{{ rk.tahun_ajaran.nama }}</td>
+                    <td>{{ rk.tanggal_mulai|date:"d/m/Y" }}</td>
+                    <td>{{ rk.keterangan }}</td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="4" class="text-muted text-center">Belum ada riwayat mutasi kelas.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+
+          <h6 class="fw-bold text-dark-green mb-2">Riwayat Kamar Asrama</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+              <thead class="table-light">
+                <tr><th>Kamar</th><th>Gedung</th><th>Mulai Sejak</th><th>Keterangan</th></tr>
+              </thead>
+              <tbody>
+                {% if riwayat_kamar %}
+                  {% for rkm in riwayat_kamar %}
+                  <tr>
+                    <td>{{ rkm.kamar.nama_kamar }}</td>
+                    <td>{{ rkm.kamar.gedung }}</td>
+                    <td>{{ rkm.tanggal_mulai|date:"d/m/Y" }}</td>
+                    <td>{{ rkm.keterangan }}</td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="4" class="text-muted text-center">Belum ada riwayat mutasi kamar.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Orang Tua / Wali -->
+        <div class="tab-pane fade" id="tab-wali">
+          {% if wali_relations %}
+            <div class="row g-3">
+              {% for rel in wali_relations %}
+              <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary">{{ rel.get_hubungan_display }}</span>
+                    {% if rel.is_primary %}<span class="badge bg-success">Kontak Utama</span>{% endif %}
+                  </div>
+                  <h6 class="fw-bold m-0">{{ rel.orang_tua.nama }}</h6>
+                  <div class="small text-muted mt-1"><i class="bi bi-whatsapp text-success me-1"></i> {{ rel.orang_tua.nomor_telepon }}</div>
+                  <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i> {{ rel.orang_tua.alamat }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-person-x fs-1 mb-2 d-block"></i>
+              Belum ada data orang tua yang terhubung dengan santri ini.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Tab 4: Catatan Presensi -->
+        <div class="tab-pane fade" id="tab-presensi">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kegiatan</th>
+                  <th>Status</th>
+                  <th>Waktu Presensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if riwayat_presensi %}
+                  {% for p in riwayat_presensi %}
+                  <tr>
+                    <td>{{ p.sesi.tanggal|date:"d/m/Y" }}</td>
+                    <td>{{ p.sesi.kegiatan.nama }}</td>
+                    <td>
+                      <span class="badge badge-{{ p.status|lower }}">{{ p.get_status_display }}</span>
+                    </td>
+                    <td>{{ p.waktu_presensi|date:"H:i:s"|default:'-' }}</td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="4" class="text-center py-4 text-muted">Belum ada riwayat presensi tercatat.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Santri Binaan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'pengurus_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Daftar Santri</li>
+{% endblock %}
+{% block page_title %}Daftar Santri Binaan{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5"><input type="text" name="q" class="form-control bg-light" placeholder="Cari nama atau NIS..." value="{{ search }}"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-sijihad-primary w-100">Cari</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr><th>Nama Santri</th><th>NIS</th><th>Kelas</th><th>Kamar</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in page_obj %}
+        <tr>
+          <td class="fw-bold">{{ s.nama_lengkap }}</td>
+          <td><code>{{ s.nis }}</code></td>
+          <td class="small">{{ s.kelas.nama_kelas|default:"-" }}</td>
+          <td class="small">{{ s.kamar.nama_kamar|default:"-" }}</td>
+          <td><span class="badge bg-success">{{ s.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Tidak ada data santri binaan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}{{ action }} Pengurus - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'pengurus_list' %}">Data Pengurus</a></li>
+<li class="breadcrumb-item active">{{ action }}</li>
+{% endblock %}
+{% block page_title %}{{ action }} Data Pengurus{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-sijihad p-4">
+      {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if action == 'Tambah' %}
+        <h6 class="fw-bold mb-3" style="color:#176B45;border-bottom:2px solid #EAF3ED;padding-bottom:8px;">Akun Login</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">ID Pengurus <span class="text-danger">*</span></label>
+            <input type="text" name="id_pengurus" class="form-control" required placeholder="Contoh: PGS-001">
+            <div class="form-text">Akan digunakan sebagai username login</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Info</label>
+            <div class="alert alert-info small mb-0"><i class="bi bi-info-circle me-1"></i>Password default: <strong>pengurus123</strong></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <h6 class="fw-bold mb-3" style="color:#176B45;border-bottom:2px solid #EAF3ED;padding-bottom:8px;">Data Pribadi</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+            <input type="text" name="nama" class="form-control" value="{{ pengurus.nama|default:'' }}" required placeholder="Nama lengkap pengurus">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Jabatan / Amanah <span class="text-danger">*</span></label>
+            <input type="text" name="jabatan" class="form-control" value="{{ pengurus.jabatan|default:'' }}" required placeholder="Contoh: Wali Asrama Putra">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Tipe Pengurus</label>
+            <select name="tipe_pengurus" class="form-select">
+              {% for val, label in tipe_choices %}
+              <option value="{{ val }}" {% if pengurus.tipe_pengurus == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Nomor WhatsApp/HP</label>
+            <input type="text" name="nomor_telepon" class="form-control" value="{{ pengurus.nomor_telepon|default:'' }}" placeholder="08xxx">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Foto Profil</label>
+            {% if pengurus.foto %}
+            <div class="mb-2"><img src="{{ pengurus.foto.url }}" style="height:60px;border-radius:8px;" alt="Foto"></div>
+            {% endif %}
+            <input type="file" name="foto" class="form-control" accept="image/*">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Kelas Binaan</label>
+            <div class="row g-2">
+              {% for kelas in daftar_kelas %}
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="kelas_binaan" value="{{ kelas.id }}" id="kelas_{{ kelas.id }}" {% if pengurus and kelas in pengurus.kelas_binaan.all %}checked{% endif %}>
+                  <label class="form-check-label small" for="kelas_{{ kelas.id }}">{{ kelas.nama_kelas }}</label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Kamar Binaan</label>
+            <div class="row g-2">
+              {% for kamar in daftar_kamar %}
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="kamar_binaan" value="{{ kamar.id }}" id="kamar_{{ kamar.id }}" {% if pengurus and kamar in pengurus.kamar_binaan.all %}checked{% endif %}>
+                  <label class="form-check-label small" for="kamar_{{ kamar.id }}">{{ kamar.nama_kamar }}</label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-sijihad-primary"><i class="bi bi-check-circle me-1"></i>Simpan</button>
+          <a href="{% url 'pengurus_list' %}" class="btn btn-light border">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

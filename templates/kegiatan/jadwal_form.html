@@ -1,0 +1,86 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}{{ action }} Jadwal - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'jadwal_list' %}">Jadwal Kegiatan</a></li>
+<li class="breadcrumb-item active">{{ action }}</li>
+{% endblock %}
+{% block page_title %}{{ action }} Jadwal Kegiatan{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-sijihad p-4">
+      {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Kegiatan <span class="text-danger">*</span></label>
+            <select name="kegiatan" class="form-select" required>
+              <option value="">-- Pilih Kegiatan --</option>
+              {% for k in kegiatan_all %}
+              <option value="{{ k.id }}" {% if jadwal.kegiatan_id == k.id %}selected{% endif %}>{{ k.nama }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Tipe Pengulangan</label>
+            <select name="tipe_pengulangan" class="form-select">
+              {% for val, label in pengulangan_choices %}
+              <option value="{{ val }}" {% if jadwal.tipe_pengulangan == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Hari (jika Mingguan)</label>
+            <select name="hari" class="form-select">
+              <option value="">-- Pilih Hari --</option>
+              {% for val, label in hari_choices %}
+              <option value="{{ val }}" {% if jadwal.hari == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Tanggal Spesifik (jika Sekali)</label>
+            <input type="date" name="tanggal_spesifik" class="form-control" value="{{ jadwal.tanggal_spesifik|date:'Y-m-d'|default:'' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Jam Mulai Kegiatan <span class="text-danger">*</span></label>
+            <input type="time" name="jam_mulai" class="form-control" value="{{ jadwal.jam_mulai|time:'H:i'|default:'' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Jam Selesai Kegiatan <span class="text-danger">*</span></label>
+            <input type="time" name="jam_selesai" class="form-control" value="{{ jadwal.jam_selesai|time:'H:i'|default:'' }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Jam Buka Presensi</label>
+            <input type="time" name="jam_buka_presensi" class="form-control" value="{{ jadwal.jam_buka_presensi|time:'H:i'|default:'' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Batas Tepat Waktu</label>
+            <input type="time" name="batas_tepat_waktu" class="form-control" value="{{ jadwal.batas_tepat_waktu|time:'H:i'|default:'' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Jam Tutup Presensi</label>
+            <input type="time" name="jam_tutup_presensi" class="form-control" value="{{ jadwal.jam_tutup_presensi|time:'H:i'|default:'' }}">
+          </div>
+          {% if action == 'Edit' %}
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if jadwal.is_active %}checked{% endif %}>
+              <label class="form-check-label small fw-semibold" for="is_active">Jadwal Aktif</label>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-sijihad-primary"><i class="bi bi-check-circle me-1"></i>Simpan</button>
+          <a href="{% url 'jadwal_list' %}" class="btn btn-light border">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,479 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ SYSTEM_NAME }} - {{ PESANTREN_NAME }}{% endblock %}
+
+{% block content %}
+<!-- Floating Navbar -->
+<div class="navbar-floating-wrap">
+  <nav class="navbar navbar-expand-lg navbar-landing py-2 px-3">
+    <div class="container-fluid px-1">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'landing_home' %}">
+        <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 42px; height: 42px; object-fit: contain;">
+        <div>
+          <span class="fw-bold fs-5 text-dark-green d-block leading-tight">{{ SYSTEM_NAME }}</span>
+          <span class="text-muted d-block" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em;">AL-HIKMAH 2 BREBES</span>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+        <i class="bi bi-list fs-2 text-primary-green"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1" id="landingNavbarNav">
+          <li class="nav-item"><a class="nav-link active" href="#beranda">Beranda</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tentang">Tentang</a></li>
+          <li class="nav-item"><a class="nav-link" href="#fitur">Fitur Utama</a></li>
+          <li class="nav-item"><a class="nav-link" href="#alur">Alur Presensi</a></li>
+          <li class="nav-item"><a class="nav-link" href="#pengumuman">Pengumuman</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard_redirect' %}" class="btn btn-sijihad-primary btn-sm d-flex align-items-center gap-2">
+              <i class="bi bi-speedometer2"></i> Dashboard Saya
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-sijihad-primary btn-sm d-flex align-items-center gap-2">
+              <i class="bi bi-box-arrow-in-right"></i> Masuk Sistem
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<!-- Hero Section -->
+<section id="beranda" class="hero-section">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7" data-aos="fade-up" data-aos-duration="800">
+        <div class="hero-badge mb-3">
+          <i class="bi bi-patch-check-fill text-gold"></i>
+          <span>Official Digital Platform Al-Hikmah 2 Brebes</span>
+        </div>
+        <h1 class="display-4 fw-bold text-dark-green mb-3" style="line-height: 1.25;">
+          Digitalisasi Administrasi & <span class="text-primary-green">Presensi Pesantren</span> dalam Satu Sistem
+        </h1>
+        <p class="lead text-muted mb-4" style="font-size: 1.15rem;">
+          {{ SYSTEM_NAME }} hadir sebagai solusi digital terpadu untuk mengintegrasikan administrasi pesantren, presensi kegiatan santri secara real-time, serta monitoring kehadiran santri oleh orang tua secara transparan dan terstruktur.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-5">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard_redirect' %}" class="btn btn-sijihad-primary btn-lg px-4 py-3">
+              <i class="bi bi-arrow-right-circle me-2"></i> Buka Dashboard
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-sijihad-primary btn-lg px-4 py-3">
+              <i class="bi bi-box-arrow-in-right me-2"></i> Masuk ke Sistem
+            </a>
+          {% endif %}
+          <a href="#fitur" class="btn btn-sijihad-outline btn-lg px-4 py-3">
+            <i class="bi bi-compass me-2"></i> Pelajari Fitur
+          </a>
+        </div>
+
+        <!-- Quick Stats Pills -->
+        <div class="row g-3 pt-3 border-top">
+          <div class="col-4">
+            <div class="fw-bold fs-3 text-dark-green">{{ stats.total_santri|default:'1,200+' }}</div>
+            <div class="small text-muted fw-semibold">Santri Aktif</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-3 text-primary-green">{{ stats.total_kegiatan|default:'15+' }}</div>
+            <div class="small text-muted fw-semibold">Kegiatan Rutin</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-3 text-gold">{{ stats.total_kamar|default:'48+' }}</div>
+            <div class="small text-muted fw-semibold">Kamar Asrama</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Interactive Card Illustration -->
+      <div class="col-lg-5" data-aos="zoom-in" data-aos-duration="900">
+        <div class="card-sijihad p-4 bg-white shadow-lg border-0 position-relative overflow-hidden">
+          <div class="p-3 rounded-3 text-white mb-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #123B2A 0%, #176B45 100%);">
+            <div>
+              <div class="small fw-bold mb-1 d-flex align-items-center gap-1" style="color: #D6AE55 !important; letter-spacing: 0.05em; font-size: 0.78rem;">
+                <i class="bi bi-broadcast text-warning"></i> SISTEM PRESENSI AKTIF
+              </div>
+              <div class="fw-bold fs-5 text-white" style="letter-spacing: -0.01em;">Salat Subuh Berjamaah</div>
+            </div>
+            <span class="badge px-3 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-1" style="background-color: #D6AE55 !important; color: #123B2A !important; font-size: 0.8rem; border-radius: 8px; letter-spacing: 0.03em;">
+              <i class="bi bi-circle-fill text-success" style="font-size: 0.55rem;"></i> SEDANG BUKA
+            </span>
+          </div>
+
+          <div class="text-center p-3 my-2 bg-light rounded-3 border">
+            <div class="text-muted small mb-2"><i class="bi bi-qr-code-scan text-primary-green"></i> Pindai QR Santri / Dynamic Token</div>
+            <div class="bg-white p-3 d-inline-block rounded-3 shadow-sm border border-2 border-primary-green">
+              <!-- Illustrative QR Graphic -->
+              <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="150" height="150" rx="12" fill="#F5F7F6"/>
+                <rect x="15" y="15" width="40" height="40" rx="4" fill="#123B2A"/>
+                <rect x="25" y="25" width="20" height="20" rx="2" fill="#FFFFFF"/>
+                <rect x="95" y="15" width="40" height="40" rx="4" fill="#123B2A"/>
+                <rect x="105" y="25" width="20" height="20" rx="2" fill="#FFFFFF"/>
+                <rect x="15" y="95" width="40" height="40" rx="4" fill="#123B2A"/>
+                <rect x="25" y="105" width="20" height="20" rx="2" fill="#FFFFFF"/>
+                <rect x="65" y="20" width="18" height="18" rx="2" fill="#176B45"/>
+                <rect x="65" y="65" width="20" height="20" rx="3" fill="#D6AE55"/>
+                <rect x="20" y="65" width="16" height="16" rx="2" fill="#176B45"/>
+                <rect x="95" y="65" width="16" height="16" rx="2" fill="#123B2A"/>
+                <rect x="65" y="95" width="20" height="20" rx="2" fill="#176B45"/>
+                <rect x="95" y="95" width="40" height="40" rx="4" fill="#123B2A"/>
+                <circle cx="115" cy="115" r="8" fill="#D6AE55"/>
+              </svg>
+            </div>
+            <div class="mt-2 text-primary-green fw-bold small"><i class="bi bi-shield-check"></i> Enkripsi Token Aman Terverifikasi</div>
+          </div>
+
+          <div class="row g-2 text-center mt-2">
+            <div class="col-4">
+              <div class="p-2 rounded bg-light-green border border-success">
+                <div class="small text-muted">Hadir</div>
+                <div class="fw-bold text-success fs-5">98%</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-warning bg-opacity-10 border border-warning">
+                <div class="small text-muted">Terlambat</div>
+                <div class="fw-bold text-warning fs-5">1.5%</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-info bg-opacity-10 border border-info">
+                <div class="small text-muted">Izin/Sakit</div>
+                <div class="fw-bold text-info fs-5">0.5%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tentang SI JIHAD Section -->
+<section id="tentang" class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="badge bg-light-green text-primary-green px-3 py-2 fw-bold mb-2">TENTANG SI JIHAD</span>
+        <h2 class="display-6 fw-bold text-dark-green mb-3">Modernisasi Tradisi Pesantren dengan Ketelitian Digital</h2>
+        <p class="text-muted">
+          Pondok Pesantren Al-Hikmah 2 Brebes adalah lembaga pendidikan Islam terkemuka yang menaungi ribuan santri dengan beragam kegiatan keilmuan, ibadah berjamaah, diniyah, hingga tahfiz Al-Qur'an.
+        </p>
+        <p class="text-muted">
+          <strong>SI JIHAD</strong> (Sistem Informasi Jejak Kehadiran dan Administrasi Digital) dirancang khusus untuk menjembatani disiplin kedisiplinan santri dengan ketenangan orang tua di rumah melalui teknologi monitoring online yang aman, transparan, dan mudah digunakan.
+        </p>
+
+        <div class="row g-3 mt-2">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-start gap-3">
+              <div class="bg-light-green p-2 rounded text-primary-green fs-4"><i class="bi bi-check2-circle"></i></div>
+              <div>
+                <h6 class="fw-bold mb-1">Bagi Pengurus</h6>
+                <small class="text-muted">Pengawasan presensi cepat, rekap otomatis tanpa formulir kertas.</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-start gap-3">
+              <div class="bg-light-green p-2 rounded text-primary-green fs-4"><i class="bi bi-heart-pulse"></i></div>
+              <div>
+                <h6 class="fw-bold mb-1">Bagi Orang Tua</h6>
+                <small class="text-muted">Pantau rekam jejak ibadah dan sekolah anak kapan saja secara live.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="p-4 p-md-5 rounded-4 bg-light border border-2 border-primary-green border-opacity-25 position-relative">
+          <h4 class="fw-bold text-dark-green mb-4">Empat Pilar Utama SI JIHAD</h4>
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <span class="badge bg-primary-green text-white rounded-pill px-3 py-2">01</span>
+            <div>
+              <h6 class="fw-bold text-dark-green mb-1">Kecepatan & Akurasi Presensi</h6>
+              <p class="small text-muted mb-0">Teknologi QR Code Dinamis mencegah manipulasi dan titip presensi.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <span class="badge bg-primary-green text-white rounded-pill px-3 py-2">02</span>
+            <div>
+              <h6 class="fw-bold text-dark-green mb-1">Monitoring Transparan Orang Tua</h6>
+              <p class="small text-muted mb-0">Informasi kehadiran, riwayat keterlambatan, dan pengajuan izin dari ponsel.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <span class="badge bg-primary-green text-white rounded-pill px-3 py-2">03</span>
+            <div>
+              <h6 class="fw-bold text-dark-green mb-1">Administrasi & Master Data Terpadu</h6>
+              <p class="small text-muted mb-0">Pengelolaan kelas, kamar, tahun ajaran, dan status santri dalam satu pintu.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <span class="badge bg-primary-green text-white rounded-pill px-3 py-2">04</span>
+            <div>
+              <h6 class="fw-bold text-dark-green mb-1">Portal Pengumuman Publik & Internal</h6>
+              <p class="small text-muted mb-0">Media publikasi resmi pesantren yang aman, cepat, dan terpercaya.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Fitur Utama Section -->
+<section id="fitur" class="py-5 bg-light">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5" data-aos="fade-up">
+      <span class="badge bg-light-green text-primary-green px-3 py-2 fw-bold mb-2">FITUR UNGGULAN</span>
+      <h2 class="display-6 fw-bold text-dark-green">Fasilitas Digital Terintegrasi</h2>
+      <p class="text-muted">Seluruh fungsi dirancang untuk memberikan kemudahan bagi Admin, Pengurus, Santri, dan Orang Tua.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper"><i class="bi bi-people-fill"></i></div>
+          <h5 class="fw-bold text-dark-green">Manajemen Data Santri</h5>
+          <p class="text-muted small">Pendataan lengkap NIS, biodata, riwayat perpindahan kelas dan asrama, serta ekspor/impor data terstruktur.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper"><i class="bi bi-qr-code-scan"></i></div>
+          <h5 class="fw-bold text-dark-green">Presensi QR Code Dinamis</h5>
+          <p class="text-muted small">Validasi kehadiran otomatis dengan batasan waktu toleransi, status Hadir, Terlambat, dan Alfa yang akurat.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper"><i class="bi bi-calendar3"></i></div>
+          <h5 class="fw-bold text-dark-green">Jadwal & Kalender Kegiatan</h5>
+          <p class="text-muted small">Penjadwalan harian, mingguan, dan berkala untuk salat berjamaah, pengajian kitab, madrasah, dan tahfiz.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="400">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper"><i class="bi bi-binoculars-fill"></i></div>
+          <h5 class="fw-bold text-dark-green">Monitoring Orang Tua</h5>
+          <p class="text-muted small">Wali santri dapat memantau kedisiplinan dan absensi buah hati dari rumah melalui dashboard khusus secara real-time.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper"><i class="bi bi-file-earmark-check-fill"></i></div>
+          <h5 class="fw-bold text-dark-green">Manajemen Perizinan & Sakit</h5>
+          <p class="text-muted small">Pengajuan izin online oleh orang tua dengan upload surat dokter dan persetujuan terverifikasi oleh pengurus.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="600">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+          <h5 class="fw-bold text-dark-green">Laporan & Ekspor PDF / Excel</h5>
+          <p class="text-muted small">Rekapitulasi kehadiran harian, mingguan, bulanan, per kelas, per kamar dengan visualisasi grafik interaktif.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Alur Sistem Section -->
+<section id="alur" class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5" data-aos="fade-up">
+      <span class="badge bg-light-green text-primary-green px-3 py-2 fw-bold mb-2">ALUR KERJA</span>
+      <h2 class="display-6 fw-bold text-dark-green">5 Langkah Presensi Terstruktur</h2>
+      <p class="text-muted">Bagaimana alur SI JIHAD menghubungkan seluruh elemen pesantren secara harmonis.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4 col-lg" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-sijihad p-4 text-center h-100">
+          <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px; font-weight: 700;">1</div>
+          <h6 class="fw-bold text-dark-green mb-2">Admin / Pengurus</h6>
+          <p class="small text-muted mb-0">Membuka sesi presensi kegiatan terjadwal dengan token QR dinamis.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-sijihad p-4 text-center h-100">
+          <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px; font-weight: 700;">2</div>
+          <h6 class="fw-bold text-dark-green mb-2">Santri</h6>
+          <p class="small text-muted mb-0">Melakukan presensi melalui scan QR pada smartphone atau presensi pos.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg" data-aos="fade-up" data-aos-delay="300">
+        <div class="card-sijihad p-4 text-center h-100">
+          <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px; font-weight: 700;">3</div>
+          <h6 class="fw-bold text-dark-green mb-2">Validasi Sistem</h6>
+          <p class="small text-muted mb-0">Sistem memverifikasi jam, menentukan status Hadir tepat waktu atau Terlambat.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg" data-aos="fade-up" data-aos-delay="400">
+        <div class="card-sijihad p-4 text-center h-100">
+          <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px; font-weight: 700;">4</div>
+          <h6 class="fw-bold text-dark-green mb-2">Pengurus Mengawasi</h6>
+          <p class="small text-muted mb-0">Memeriksa santri yang belum hadir dan menetapkan status Alfa saat sesi ditutup.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg" data-aos="fade-up" data-aos-delay="500">
+        <div class="card-sijihad p-4 text-center h-100">
+          <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px; font-weight: 700;">5</div>
+          <h6 class="fw-bold text-dark-green mb-2">Orang Tua Memantau</h6>
+          <p class="small text-muted mb-0">Melihat status kehadiran dan riwayat langsung dari portal dashboard wali.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pengumuman Publik Terbaru Section -->
+<section id="pengumuman" class="py-5 bg-light">
+  <div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4" data-aos="fade-up">
+      <div>
+        <span class="badge bg-light-green text-primary-green px-3 py-2 fw-bold mb-2">INFORMASI PESANTREN</span>
+        <h2 class="display-6 fw-bold text-dark-green mb-0">Pengumuman Resmi Terbaru</h2>
+      </div>
+      <div class="mt-3 mt-md-0">
+        <a href="{% url 'public_pengumuman_list' %}" class="btn btn-sijihad-outline d-flex align-items-center gap-2">
+          Lihat Semua Pengumuman <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% if latest_pengumuman %}
+        {% for item in latest_pengumuman %}
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter|stringformat:'d00' }}">
+          <div class="card-sijihad h-100 overflow-hidden d-flex flex-column">
+            {% if item.poster %}
+              <img src="{{ item.poster.url }}" alt="{{ item.judul }}" class="w-100" style="height: 190px; object-fit: cover;">
+            {% else %}
+              <div class="bg-gradient-sijihad w-100 d-flex align-items-center justify-content-center text-white" style="height: 190px;">
+                <i class="bi bi-megaphone-fill fs-1 text-gold"></i>
+              </div>
+            {% endif %}
+
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="badge bg-light-green text-primary-green">{{ item.kategori.nama }}</span>
+                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i> {{ item.tanggal_publikasi|date:"d M Y" }}</small>
+              </div>
+
+              <h5 class="fw-bold text-dark-green mb-2">
+                <a href="{% url 'public_pengumuman_detail' item.slug %}" class="text-dark-green text-decoration-none">
+                  {{ item.judul }}
+                </a>
+              </h5>
+
+              <p class="text-muted small flex-grow-1 mb-3">
+                {{ item.ringkasan|truncatechars:110 }}
+              </p>
+
+              <div>
+                <a href="{% url 'public_pengumuman_detail' item.slug %}" class="btn btn-sm btn-sijihad-outline w-100">
+                  Baca Selengkapnya <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="col-12 text-center py-5">
+          <div class="text-muted mb-2"><i class="bi bi-newspaper fs-1"></i></div>
+          <p class="text-muted">Belum ada pengumuman publik yang dipublikasikan saat ini.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer id="kontak" class="bg-gradient-sijihad text-white pt-5 pb-4">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-light border-opacity-10">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 48px; height: 48px; object-fit: contain;">
+          <div>
+            <h4 class="fw-bold m-0 text-white">{{ SYSTEM_NAME }}</h4>
+            <span class="small text-white-50">{{ PESANTREN_NAME }}</span>
+          </div>
+        </div>
+        <p class="small text-light text-opacity-75 mb-3">
+          Sistem Informasi Jejak Kehadiran dan Administrasi Digital resmi Pondok Pesantren Al-Hikmah 2 Benda, Sirampog, Brebes, Jawa Tengah.
+        </p>
+        <div class="d-flex gap-2">
+          <a href="#" class="btn btn-outline-light btn-sm rounded-circle" style="width: 36px; height: 36px;"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="btn btn-outline-light btn-sm rounded-circle" style="width: 36px; height: 36px;"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="btn btn-outline-light btn-sm rounded-circle" style="width: 36px; height: 36px;"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="fw-bold text-gold mb-3">Navigasi</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2 text-white-50">
+          <li><a href="#beranda" class="text-white-50">Beranda</a></li>
+          <li><a href="#tentang" class="text-white-50">Tentang Sistem</a></li>
+          <li><a href="#fitur" class="text-white-50">Fitur Utama</a></li>
+          <li><a href="{% url 'public_pengumuman_list' %}" class="text-white-50">Pengumuman Resmi</a></li>
+          <li><a href="{% url 'login' %}" class="text-white-50">Portal Login</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="fw-bold text-gold mb-3">Layanan</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2 text-white-50">
+          <li>Presensi Digital</li>
+          <li>Monitoring Santri</li>
+          <li>Perizinan Online</li>
+          <li>Laporan Kedisiplinan</li>
+          <li>Administrasi Kamar</li>
+        </ul>
+      </div>
+
+      <div class="col-lg-4">
+        <h6 class="fw-bold text-gold mb-3">Kontak & Lokasi</h6>
+        <ul class="list-unstyled small text-white-50 d-flex flex-column gap-2">
+          <li class="d-flex gap-2">
+            <i class="bi bi-geo-alt-fill text-gold"></i>
+            <span>Jl. Raya Benda, Sirampog, Kabupaten Brebes, Jawa Tengah 52272</span>
+          </li>
+          <li class="d-flex gap-2">
+            <i class="bi bi-telephone-fill text-gold"></i>
+            <span>(0289) 430-123 / Sekretariat Pesantren</span>
+          </li>
+          <li class="d-flex gap-2">
+            <i class="bi bi-envelope-fill text-gold"></i>
+            <span>info@alhikmah2.net / sijihad@alhikmah2.net</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-4 text-center small text-white-50">
+      &copy; 2026 {{ SYSTEM_NAME }} - {{ PESANTREN_NAME }}. Seluruh Hak Cipta Dilindungi Undang-Undang.
+    </div>
+  </div>
+</footer>
+{% endblock %}

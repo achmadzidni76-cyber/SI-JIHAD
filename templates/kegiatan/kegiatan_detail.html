@@ -1,0 +1,78 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Detail Kegiatan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'kegiatan_list' %}">Data Kegiatan</a></li>
+<li class="breadcrumb-item active">{{ kegiatan.nama }}</li>
+{% endblock %}
+{% block page_title %}Detail Kegiatan{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card-sijihad p-4">
+      <div class="text-center mb-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:70px;height:70px;background:{{ kegiatan.kategori.warna_label }}20;">
+          <i class="bi bi-journal-bookmark-fill" style="font-size:2rem;color:{{ kegiatan.kategori.warna_label }};"></i>
+        </div>
+        <h5 class="fw-bold text-dark-green">{{ kegiatan.nama }}</h5>
+        <span class="badge" style="background:{{ kegiatan.kategori.warna_label }}20;color:{{ kegiatan.kategori.warna_label }};">{{ kegiatan.kategori.nama }}</span>
+      </div>
+      <table class="table table-sm table-borderless">
+        <tr><td class="text-muted small">Target</td><td class="small fw-semibold">{{ kegiatan.get_target_peserta_display }}</td></tr>
+        <tr><td class="text-muted small">Status</td><td>{% if kegiatan.status %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td></tr>
+        <tr><td class="text-muted small">Total Jadwal</td><td class="small fw-bold text-primary-green">{{ jadwal_list.count }}</td></tr>
+      </table>
+      <p class="small text-muted">{{ kegiatan.deskripsi|default:"Tidak ada deskripsi." }}</p>
+      {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'kegiatan_edit' kegiatan.id %}" class="btn btn-sm btn-sijihad-primary flex-fill">Edit</a>
+        <a href="{% url 'jadwal_add' %}" class="btn btn-sm btn-light border flex-fill">+ Jadwal</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card-sijihad p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold m-0 text-dark-green"><i class="bi bi-clock me-2"></i>Jadwal Pelaksanaan</h6>
+        {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+        <a href="{% url 'jadwal_add' %}" class="btn btn-sm btn-sijihad-primary">+ Tambah Jadwal</a>
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sijihad align-middle">
+          <thead><tr>
+            <th>Pengulangan</th>
+            <th>Waktu Kegiatan</th>
+            <th>Jendela Presensi</th>
+            <th>Status</th>
+            {% if request.user.role == 'ADMIN' or request.user.is_superuser %}<th>Aksi</th>{% endif %}
+          </tr></thead>
+          <tbody>
+            {% for j in jadwal_list %}
+            <tr>
+              <td class="small fw-semibold">
+                {% if j.tipe_pengulangan == 'HARIAN' %}Setiap Hari
+                {% elif j.tipe_pengulangan == 'MINGGUAN' %}Setiap {{ j.get_hari_display }}
+                {% elif j.tipe_pengulangan == 'SEKALI' %}{{ j.tanggal_spesifik|date:"d M Y" }}
+                {% else %}{{ j.get_tipe_pengulangan_display }}{% endif %}
+              </td>
+              <td class="small">{{ j.jam_mulai|time:"H:i" }} - {{ j.jam_selesai|time:"H:i" }}</td>
+              <td class="small text-muted">Buka: {{ j.jam_buka_presensi|time:"H:i" }} &bull; Tepat: {{ j.batas_tepat_waktu|time:"H:i" }} &bull; Tutup: {{ j.jam_tutup_presensi|time:"H:i" }}</td>
+              <td>{% if j.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+              {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+              <td><a href="{% url 'jadwal_edit' j.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">Belum ada jadwal untuk kegiatan ini.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

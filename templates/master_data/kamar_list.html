@@ -1,0 +1,131 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Data Kamar Asrama - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Data Kamar</li>
+{% endblock %}
+
+{% block page_title %}Manajemen Kamar & Gedung Asrama{% endblock %}
+
+{% block action_button %}
+<button class="btn btn-sijihad-primary" data-bs-toggle="modal" data-bs-target="#addKamarModal">
+  <i class="bi bi-plus-circle me-1"></i> Tambah Kamar
+</button>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari nama kamar atau gedung..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <select name="gedung" class="form-select bg-light">
+        <option value="">Semua Gedung Asrama</option>
+        {% for g in daftar_gedung %}
+          <option value="{{ g }}" {% if gedung_filter == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'kamar_list' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead>
+        <tr>
+          <th>Nama Kamar</th>
+          <th>Gedung / Kompleks</th>
+          <th>Pengurus / Wali Kamar</th>
+          <th>Kapasitas & Hunian</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if page_obj %}
+          {% for k in page_obj %}
+          <tr>
+            <td class="fw-bold text-dark">{{ k.nama_kamar }}</td>
+            <td><span class="badge bg-light text-dark border">{{ k.gedung }}</span></td>
+            <td>
+              {% if k.pengurus_kamar %}
+                <span class="fw-semibold text-dark">{{ k.pengurus_kamar.first_name|default:k.pengurus_kamar.username }}</span>
+              {% else %}
+                <span class="text-muted fst-italic">Belum Ditentukan</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-light-green text-primary-green">{{ k.total_santri }} / {{ k.kapasitas }} Santri</span>
+                {% if k.sisa_kapasitas == 0 %}
+                  <span class="badge bg-danger">Penuh</span>
+                {% else %}
+                  <span class="badge bg-info text-dark">Sisa {{ k.sisa_kapasitas }}</span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'kamar_delete' k.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus data kamar {{ k.nama_kamar }}?')" title="Hapus">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">Belum ada data kamar terdaftar.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah Kamar -->
+<div class="modal fade" id="addKamarModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{% url 'kamar_add' %}" class="modal-content">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-dark-green"><i class="bi bi-door-closed me-2"></i> Tambah Kamar Baru</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Nama Kamar</label>
+          <input type="text" name="nama_kamar" class="form-control" placeholder="Contoh: Al-Fatih 01" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Gedung / Kompleks Asrama</label>
+          <input type="text" name="gedung" class="form-control" placeholder="Contoh: Asrama Sunan Ampel (Putra)" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Kapasitas Maksimal (Santri)</label>
+          <input type="number" name="kapasitas" class="form-control" value="20" min="1" max="100" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Pengurus / Wali Kamar</label>
+          <select name="pengurus_kamar" class="form-select">
+            <option value="">-- Pilih Wali Kamar (Opsional) --</option>
+            {% for p in daftar_pengurus %}
+              <option value="{{ p.id }}">{{ p.first_name|default:p.username }} ({{ p.role }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-sijihad-primary">Simpan Kamar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

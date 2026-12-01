@@ -1,0 +1,31 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Jadwal Kegiatan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'pengurus_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Jadwal Kegiatan</li>
+{% endblock %}
+{% block page_title %}Jadwal Kegiatan Pesantren{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr><th>Kegiatan</th><th>Kategori</th><th>Pengulangan</th><th>Waktu</th><th>Batas Tepat Waktu</th></tr></thead>
+      <tbody>
+        {% for j in jadwal_list %}
+        <tr>
+          <td class="fw-bold">{{ j.kegiatan.nama }}</td>
+          <td><span class="badge" style="background:{{ j.kegiatan.kategori.warna_label }}20;color:{{ j.kegiatan.kategori.warna_label }};">{{ j.kegiatan.kategori.nama }}</span></td>
+          <td class="small">{% if j.tipe_pengulangan == 'HARIAN' %}Setiap Hari{% elif j.tipe_pengulangan == 'MINGGUAN' %}Setiap {{ j.get_hari_display }}{% else %}{{ j.tanggal_spesifik|date:"d M Y" }}{% endif %}</td>
+          <td class="small">{{ j.jam_mulai|time:"H:i" }} - {{ j.jam_selesai|time:"H:i" }}</td>
+          <td class="small text-primary-green fw-semibold">{{ j.batas_tepat_waktu|time:"H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada jadwal aktif.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

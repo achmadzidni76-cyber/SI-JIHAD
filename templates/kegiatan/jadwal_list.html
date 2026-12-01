@@ -1,0 +1,76 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Jadwal Kegiatan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Jadwal Kegiatan</li>
+{% endblock %}
+{% block page_title %}Jadwal Kegiatan Pesantren{% endblock %}
+
+{% block action_button %}
+<div class="d-flex gap-2">
+  <a href="{% url 'kalender_kegiatan' %}" class="btn btn-light border"><i class="bi bi-calendar3 me-1"></i>Kalender</a>
+  {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+  <a href="{% url 'jadwal_add' %}" class="btn btn-sijihad-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Jadwal</a>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5">
+      <input type="text" name="q" class="form-control bg-light" placeholder="Cari kegiatan..." value="{{ search }}">
+    </div>
+    <div class="col-md-4">
+      <select name="kegiatan" class="form-select bg-light">
+        <option value="">Semua Kegiatan</option>
+        {% for k in kegiatan_all %}
+        <option value="{{ k.id }}" {% if k.id|stringformat:'i' == kegiatan_filter %}selected{% endif %}>{{ k.nama }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'jadwal_list' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Kegiatan</th>
+        <th>Pengulangan</th>
+        <th>Waktu Kegiatan</th>
+        <th>Jendela Presensi</th>
+        <th>Status</th>
+        {% if request.user.role == 'ADMIN' or request.user.is_superuser %}<th class="text-end">Aksi</th>{% endif %}
+      </tr></thead>
+      <tbody>
+        {% for j in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-bold text-dark">{{ j.kegiatan.nama }}</div>
+            <div class="small text-muted">{{ j.kegiatan.kategori.nama }}</div>
+          </td>
+          <td class="small">
+            {% if j.tipe_pengulangan == 'HARIAN' %}<span class="badge bg-light-green text-primary-green">Setiap Hari</span>
+            {% elif j.tipe_pengulangan == 'MINGGUAN' %}<span class="badge bg-light text-dark border">Setiap {{ j.get_hari_display }}</span>
+            {% elif j.tipe_pengulangan == 'SEKALI' %}<span class="badge bg-warning text-dark">{{ j.tanggal_spesifik|date:"d M Y" }}</span>
+            {% else %}{{ j.get_tipe_pengulangan_display }}{% endif %}
+          </td>
+          <td class="small">{{ j.jam_mulai|time:"H:i" }} - {{ j.jam_selesai|time:"H:i" }}</td>
+          <td class="small text-muted">{{ j.jam_buka_presensi|time:"H:i" }} - {{ j.jam_tutup_presensi|time:"H:i" }} (Tepat: {{ j.batas_tepat_waktu|time:"H:i" }})</td>
+          <td>{% if j.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+          {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+          <td class="text-end"><a href="{% url 'jadwal_edit' j.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">Belum ada jadwal kegiatan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

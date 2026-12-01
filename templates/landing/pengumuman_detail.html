@@ -1,0 +1,128 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ pengumuman.judul }} - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block content %}
+<!-- Floating Navbar -->
+<div class="navbar-floating-wrap">
+  <nav class="navbar navbar-expand-lg navbar-landing py-2 px-3">
+    <div class="container-fluid px-1">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'landing_home' %}">
+        <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 42px; height: 42px; object-fit: contain;">
+        <div>
+          <span class="fw-bold fs-5 text-dark-green d-block leading-tight">{{ SYSTEM_NAME }}</span>
+          <span class="text-muted d-block" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em;">AL-HIKMAH 2 BREBES</span>
+        </div>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'public_pengumuman_list' %}" class="btn btn-outline-secondary btn-sm me-2">
+          <i class="bi bi-arrow-left"></i> Kembali ke Daftar
+        </a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard_redirect' %}" class="btn btn-sijihad-primary btn-sm">Dashboard</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-sijihad-primary btn-sm">Masuk Sistem</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</div>
+
+<!-- Main Detail Container -->
+<div class="container py-5 public-header-offset">
+  <div class="row g-5">
+    <!-- Main Article -->
+    <div class="col-lg-8">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+          <li class="breadcrumb-item"><a href="{% url 'landing_home' %}">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'public_pengumuman_list' %}">Pengumuman</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ pengumuman.kategori.nama }}</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="badge bg-light-green text-primary-green px-3 py-2 fw-semibold fs-6">{{ pengumuman.kategori.nama }}</span>
+        {% if pengumuman.is_penting %}
+          <span class="badge bg-danger px-3 py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> PENTING</span>
+        {% endif %}
+      </div>
+
+      <h1 class="display-6 fw-bold text-dark-green mb-3">{{ pengumuman.judul }}</h1>
+
+      <div class="d-flex align-items-center gap-4 text-muted small pb-3 mb-4 border-bottom">
+        <div><i class="bi bi-calendar3 me-1 text-primary-green"></i> {{ pengumuman.tanggal_publikasi|date:"l, d F Y - H:i" }} WIB</div>
+        <div><i class="bi bi-person-fill me-1 text-primary-green"></i> Penerbit: {{ pengumuman.penulis.first_name|default:pengumuman.penulis.username|default:"Humas Pesantren" }}</div>
+        <div><i class="bi bi-eye me-1 text-primary-green"></i> {{ pengumuman.view_count }} kali dibaca</div>
+      </div>
+
+      {% if pengumuman.poster %}
+      <div class="mb-4 text-center">
+        <img src="{{ pengumuman.poster.url }}" alt="{{ pengumuman.judul }}" class="img-fluid rounded-4 shadow-sm w-100" style="max-height: 480px; object-fit: cover;">
+      </div>
+      {% endif %}
+
+      <!-- Ringkasan Alert -->
+      <div class="p-3 bg-light-green rounded-3 border-start border-4 border-primary-green mb-4">
+        <strong class="text-dark-green d-block mb-1">Ringkasan Resmi:</strong>
+        <p class="text-muted m-0 small">{{ pengumuman.ringkasan }}</p>
+      </div>
+
+      <!-- Article Body Content -->
+      <div class="article-body fs-5 text-dark" style="line-height: 1.8;">
+        {{ pengumuman.isi|linebreaks }}
+      </div>
+
+      <!-- Share / Print Actions -->
+      <div class="d-flex justify-content-between align-items-center pt-4 mt-5 border-top">
+        <a href="{% url 'public_pengumuman_list' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Semua Pengumuman
+        </a>
+        <button onclick="window.print()" class="btn btn-light border">
+          <i class="bi bi-printer me-1"></i> Cetak Warta
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Related Info -->
+    <div class="col-lg-4">
+      <div class="card-sijihad p-4 mb-4">
+        <h5 class="fw-bold text-dark-green mb-3 border-bottom pb-2">Pengumuman Terkait</h5>
+        {% if related_pengumuman %}
+          <div class="d-flex flex-column gap-3">
+            {% for rel in related_pengumuman %}
+            <div class="pb-2 border-bottom border-light">
+              <span class="badge bg-light text-muted small mb-1">{{ rel.tanggal_publikasi|date:"d M Y" }}</span>
+              <h6 class="fw-bold mb-1">
+                <a href="{% url 'public_pengumuman_detail' rel.slug %}" class="text-dark-green text-decoration-none">
+                  {{ rel.judul }}
+                </a>
+              </h6>
+              <p class="small text-muted m-0">{{ rel.ringkasan|truncatechars:70 }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted m-0">Tidak ada pengumuman terkait lainnya dalam kategori ini.</p>
+        {% endif %}
+      </div>
+
+      <div class="card-sijihad p-4 bg-gradient-sijihad text-white">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 44px; height: 44px; object-fit: contain; background: white; border-radius: 10px; padding: 3px;">
+          <div>
+            <h6 class="fw-bold m-0 text-white">{{ SYSTEM_NAME }}</h6>
+            <small class="text-white-50">{{ PESANTREN_NAME }}</small>
+          </div>
+        </div>
+        <p class="small text-light text-opacity-75 mb-3">
+          Masuk ke sistem portal untuk melakukan presensi kegiatan santri atau monitoring kehadiran harian.
+        </p>
+        <a href="{% url 'login' %}" class="btn btn-sijihad-gold w-100 fw-bold">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Pengajuan Izin Anak - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'orang_tua_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Pengajuan Izin</li>
+{% endblock %}
+{% block page_title %}Pengajuan Izin / Sakit Putra-Putri{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card-sijihad p-4">
+      <h6 class="fw-bold text-dark-green mb-3"><i class="bi bi-file-earmark-plus me-2"></i>Form Pengajuan Izin</h6>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Pilih Anak <span class="text-danger">*</span></label>
+          <select name="santri" class="form-select" required>
+            {% for s in anak_list %}<option value="{{ s.id }}">{{ s.nama_lengkap }} ({{ s.nis }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Jenis Perizinan</label>
+          <select name="jenis_izin" class="form-select">
+            {% for val, label in jenis_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label small fw-semibold">Tanggal Mulai</label><input type="date" name="tanggal_mulai" class="form-control" value="{% now 'Y-m-d' %}" required></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Tanggal Selesai</label><input type="date" name="tanggal_selesai" class="form-control" value="{% now 'Y-m-d' %}" required></div>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Alasan Lengkap <span class="text-danger">*</span></label><textarea name="alasan" class="form-control" rows="3" required placeholder="Jelaskan alasan izin..."></textarea></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Surat Dokter / Bukti (Opsional)</label><input type="file" name="dokumen_pendukung" class="form-control"></div>
+        <button type="submit" class="btn btn-sijihad-primary w-100"><i class="bi bi-send me-1"></i>Kirim Pengajuan</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card-sijihad p-4">
+      <h6 class="fw-bold text-dark-green mb-3"><i class="bi bi-clock-history me-2"></i>Riwayat Pengajuan</h6>
+      <div class="table-responsive">
+        <table class="table table-sijihad align-middle">
+          <thead><tr><th>Santri</th><th>Jenis & Tanggal</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for iz in riwayat_izin %}
+            <tr>
+              <td class="fw-bold small">{{ iz.santri.nama_lengkap }}</td>
+              <td class="small">{{ iz.get_jenis_izin_display }}<br><span class="text-muted">{{ iz.tanggal_mulai|date:"d M Y" }} - {{ iz.tanggal_selesai|date:"d M Y" }}</span></td>
+              <td>
+                {% if iz.status == 'MENUNGGU' %}<span class="badge bg-warning text-dark">Menunggu</span>
+                {% elif iz.status == 'DISETUJUI' %}<span class="badge bg-success">Disetujui</span>
+                {% else %}<span class="badge bg-danger">Ditolak</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center py-4 text-muted">Belum ada pengajuan izin.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

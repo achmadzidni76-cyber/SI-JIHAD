@@ -1,0 +1,51 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Riwayat Kehadiran Anak - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'orang_tua_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Riwayat Kehadiran</li>
+{% endblock %}
+{% block page_title %}Riwayat Lengkap Kehadiran Anak{% endblock %}
+
+{% block dashboard_content %}
+{% if selected_santri %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <input type="hidden" name="santri_id" value="{{ selected_santri.id }}">
+    <div class="col-md-4">
+      <select name="status" class="form-select bg-light">
+        <option value="">Semua Status</option>
+        {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-sijihad-primary w-100">Filter</button></div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Waktu</th><th>Status</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td class="small">{{ p.sesi.tanggal|date:"d M Y" }}</td>
+          <td class="fw-semibold">{{ p.sesi.kegiatan.nama }}</td>
+          <td class="small">{{ p.waktu_presensi|time:"H:i"|default:"-" }}</td>
+          <td>
+            {% if p.status == 'HADIR' %}<span class="badge bg-success">Hadir</span>
+            {% elif p.status == 'TERLAMBAT' %}<span class="badge bg-warning text-dark">Terlambat</span>
+            {% elif p.status == 'IZIN' %}<span class="badge bg-info text-dark">Izin</span>
+            {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+            {% elif p.status == 'ALFA' %}<span class="badge bg-danger">Alfa</span>
+            {% else %}<span class="badge bg-secondary">Belum Presensi</span>{% endif %}
+          </td>
+          <td class="small text-muted">{{ p.keterangan|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada riwayat.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

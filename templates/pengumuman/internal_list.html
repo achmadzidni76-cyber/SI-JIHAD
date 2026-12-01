@@ -1,0 +1,28 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Pengumuman Pesantren - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Pengumuman</li>
+{% endblock %}
+{% block page_title %}Pengumuman Resmi Pesantren{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  {% for p in page_obj %}
+  <div class="col-md-6">
+    <div class="card-sijihad p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge bg-light-green text-primary-green">{{ p.kategori.nama }}</span>
+        <span class="small text-muted">{{ p.tanggal_publikasi|date:"d M Y" }}</span>
+      </div>
+      <h5 class="fw-bold text-dark-green">{{ p.judul }} {% if p.is_penting %}<span class="badge bg-danger">Penting</span>{% endif %}</h5>
+      <p class="small text-muted">{{ p.ringkasan }}</p>
+      <div class="small text-dark">{{ p.isi|linebreaks }}</div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="card-sijihad p-5 text-center text-muted">Belum ada pengumuman.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

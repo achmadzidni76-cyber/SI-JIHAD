@@ -1,0 +1,160 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Dashboard Santri - {{ SYSTEM_NAME }}{% endblock %}
+{% block page_title %}Dashboard Santri{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+{% endblock %}
+
+{% block dashboard_content %}
+{% if santri %}
+<div class="row g-4 mb-4">
+  <!-- Profile Card -->
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:16px;">
+      <div class="card-body py-4">
+        {% if santri.foto %}
+        <img src="{{ santri.foto.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:3px solid #176B45;">
+        {% else %}
+        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;background:#EAF3ED;border:3px solid #176B45;">
+          <i class="bi bi-person-fill" style="font-size:2.5rem;color:#176B45;"></i>
+        </div>
+        {% endif %}
+        <h5 class="fw-bold mb-1" style="color:#123B2A;">{{ santri.nama_lengkap }}</h5>
+        <div class="badge mb-2" style="background:#EAF3ED;color:#176B45;">NIS: {{ santri.nis }}</div>
+        <div class="text-muted small">{{ santri.kelas.nama_kelas|default:"Belum ada kelas" }}</div>
+        <div class="text-muted small">Kamar: {{ santri.kamar.nama_kamar|default:"-" }}</div>
+      </div>
+    </div>
+  </div>
+  <!-- Stats -->
+  <div class="col-md-8">
+    <div class="row g-3 h-100">
+      <div class="col-6">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius:14px;border-top:4px solid #176B45 !important;">
+          <div class="card-body py-3 d-flex flex-column align-items-center justify-content-center">
+            <div class="fw-bold fs-2" style="color:#176B45;">{{ persentase_kehadiran }}%</div>
+            <div class="small text-muted">Persentase Kehadiran</div>
+            <div class="progress w-100 mt-2" style="height:6px;"><div class="progress-bar" style="width:{{ persentase_kehadiran }}%;background:#176B45;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius:14px;border-top:4px solid #D6AE55 !important;">
+          <div class="card-body py-3 d-flex flex-column align-items-center justify-content-center">
+            <div class="fw-bold fs-2" style="color:#D6AE55;">{{ total_record }}</div>
+            <div class="small text-muted">Total Sesi Tercatat</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;">
+          <div class="card-body py-3"><div class="fw-bold fs-4" style="color:#176B45;">{{ total_hadir }}</div><div class="small text-muted">Hadir</div></div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;">
+          <div class="card-body py-3"><div class="fw-bold fs-4" style="color:#D6AE55;">{{ total_terlambat }}</div><div class="small text-muted">Terlambat</div></div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card border-0 shadow-sm text-center" style="border-radius:14px;">
+          <div class="card-body py-3"><div class="fw-bold fs-4" style="color:#dc3545;">{{ total_alfa }}</div><div class="small text-muted">Alfa</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR & Presensi Hari Ini -->
+<div class="row g-4 mb-4">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-calendar-check me-2" style="color:#176B45;"></i>Presensi Hari Ini</h6>
+      </div>
+      <div class="card-body">
+        {% for p in presensi_hari_ini %}
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <div class="fw-semibold small">{{ p.sesi.kegiatan.nama }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ p.waktu_presensi|time:"H:i"|default:"Belum presensi" }}</div>
+          </div>
+          {% if p.status == 'HADIR' %}<span class="badge" style="background:#EAF3ED;color:#176B45;">✓ Hadir</span>
+          {% elif p.status == 'TERLAMBAT' %}<span class="badge" style="background:#fff8e7;color:#D6AE55;">⏰ Terlambat</span>
+          {% elif p.status == 'IZIN' %}<span class="badge" style="background:#e8f4fd;color:#0d6efd;">Izin</span>
+          {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+          {% elif p.status == 'ALFA' %}<span class="badge bg-danger">Alfa</span>
+          {% else %}<span class="badge bg-secondary">Belum Presensi</span>{% endif %}
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-3"><i class="bi bi-calendar-x" style="font-size:2rem;"></i><p class="mt-2 small">Tidak ada sesi presensi hari ini</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-qr-code-scan me-2" style="color:#176B45;"></i>Presensi QR Code</h6>
+      </div>
+      <div class="card-body text-center">
+        {% if sesi_dibuka.exists %}
+        <p class="text-muted small mb-3">Ada <strong>{{ sesi_dibuka.count }}</strong> sesi aktif. Scan QR untuk presensi!</p>
+        <a href="{% url 'santri_scan_qr' %}" class="btn btn-lg w-100 mb-3" style="background:#176B45;color:white;border-radius:12px;">
+          <i class="bi bi-qr-code-scan me-2"></i>Scan QR Presensi
+        </a>
+        {% else %}
+        <p class="text-muted small mb-3">Tidak ada sesi presensi aktif saat ini.</p>
+        {% endif %}
+        <div class="p-3 rounded" style="background:#EAF3ED;">
+          <div class="small text-muted mb-2">QR Token Santri Saya</div>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ santri.qr_code_token }}" class="rounded" alt="QR Code Santri">
+          <div class="mt-2 small text-muted" style="font-size:0.65rem;">{{ santri.qr_code_token|truncatechars:20 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Riwayat Terakhir -->
+<div class="card border-0 shadow-sm" style="border-radius:16px;">
+  <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clock-history me-2" style="color:#D6AE55;"></i>Riwayat Presensi Terakhir</h6>
+    <a href="{% url 'santri_riwayat_presensi' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Lihat Semua</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#F5F7F6;"><tr>
+          <th class="ps-4 py-3 small fw-semibold text-muted">Kegiatan</th>
+          <th class="py-3 small fw-semibold text-muted">Tanggal</th>
+          <th class="py-3 small fw-semibold text-muted">Waktu</th>
+          <th class="py-3 small fw-semibold text-muted">Status</th>
+        </tr></thead>
+        <tbody>
+          {% for p in riwayat_terakhir %}
+          <tr>
+            <td class="ps-4 py-3 small">{{ p.sesi.kegiatan.nama }}</td>
+            <td class="py-3 small">{{ p.sesi.tanggal|date:"d M Y" }}</td>
+            <td class="py-3 small">{{ p.waktu_presensi|time:"H:i"|default:"-" }}</td>
+            <td class="py-3">
+              {% if p.status == 'HADIR' %}<span class="badge" style="background:#EAF3ED;color:#176B45;">Hadir</span>
+              {% elif p.status == 'TERLAMBAT' %}<span class="badge" style="background:#fff8e7;color:#D6AE55;">Terlambat</span>
+              {% elif p.status == 'IZIN' %}<span class="badge" style="background:#e8f4fd;color:#0d6efd;">Izin</span>
+              {% elif p.status == 'SAKIT' %}<span class="badge bg-warning text-dark">Sakit</span>
+              {% else %}<span class="badge bg-danger">Alfa</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">Belum ada riwayat presensi</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>Profil santri belum terhubung. Silakan hubungi admin.</div>
+{% endif %}
+{% endblock %}

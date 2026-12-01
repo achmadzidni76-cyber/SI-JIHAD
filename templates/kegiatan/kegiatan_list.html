@@ -1,0 +1,90 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Data Kegiatan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Data Kegiatan</li>
+{% endblock %}
+{% block page_title %}Manajemen Data Kegiatan{% endblock %}
+
+{% block action_button %}
+{% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+<div class="d-flex gap-2">
+  <a href="{% url 'kategori_kegiatan_list' %}" class="btn btn-light border"><i class="bi bi-tags me-1"></i>Kategori</a>
+  <a href="{% url 'kegiatan_add' %}" class="btn btn-sijihad-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Kegiatan</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari nama kegiatan..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <select name="kategori" class="form-select bg-light">
+        <option value="">Semua Kategori</option>
+        {% for kat in kategori_all %}
+        <option value="{{ kat.id }}" {% if kat.id|stringformat:'i' == kategori_filter %}selected{% endif %}>{{ kat.nama }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'kegiatan_list' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Nama Kegiatan</th>
+        <th>Kategori</th>
+        <th>Target Peserta</th>
+        <th>Jadwal</th>
+        <th>Status</th>
+        <th class="text-end">Aksi</th>
+      </tr></thead>
+      <tbody>
+        {% for k in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-bold text-dark">{{ k.nama }}</div>
+            <div class="small text-muted">{{ k.deskripsi|truncatechars:60 }}</div>
+          </td>
+          <td><span class="badge" style="background:{{ k.kategori.warna_label }}20;color:{{ k.kategori.warna_label }};">{{ k.kategori.nama }}</span></td>
+          <td class="small">{{ k.get_target_peserta_display }}</td>
+          <td class="small fw-semibold" style="color:#176B45;">{{ k.daftar_jadwal.count }} jadwal</td>
+          <td>
+            {% if k.status %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'kegiatan_detail' k.id %}" class="btn btn-sm btn-light border" title="Detail"><i class="bi bi-eye"></i></a>
+            {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+            <a href="{% url 'kegiatan_edit' k.id %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">Belum ada data kegiatan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+    <div class="small text-muted">Menampilkan {{ page_obj.start_index }} - {{ page_obj.end_index }} dari {{ page_obj.paginator.count }}</div>
+    <ul class="pagination pagination-sm m-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search }}&kategori={{ kategori_filter }}">Prev</a></li>{% endif %}
+      {% for n in page_obj.paginator.page_range %}<li class="page-item {% if page_obj.number == n %}active{% endif %}"><a class="page-link" href="?page={{ n }}&q={{ search }}&kategori={{ kategori_filter }}">{{ n }}</a></li>{% endfor %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search }}&kategori={{ kategori_filter }}">Next</a></li>{% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Data Orang Tua - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Data Orang Tua</li>
+{% endblock %}
+{% block page_title %}Manajemen Data Orang Tua / Wali{% endblock %}
+
+{% block action_button %}
+<a href="{% url 'orang_tua_add' %}" class="btn btn-sijihad-primary"><i class="bi bi-person-plus me-1"></i>Tambah Orang Tua</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Cari nama, ID, nomor telepon..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="verified" class="form-select bg-light">
+        <option value="">Semua Status</option>
+        <option value="1" {% if status_filter == '1' %}selected{% endif %}>Terverifikasi</option>
+        <option value="0" {% if status_filter == '0' %}selected{% endif %}>Belum Verifikasi</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+      <a href="{% url 'orang_tua_list' %}" class="btn btn-light border"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Orang Tua/Wali</th>
+        <th>ID</th>
+        <th>No. WhatsApp</th>
+        <th>Anak</th>
+        <th>Status</th>
+        <th class="text-end">Aksi</th>
+      </tr></thead>
+      <tbody>
+        {% for ot in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-bold text-dark">{{ ot.nama }}</div>
+            <div class="small text-muted">{{ ot.email|default:"-" }}</div>
+          </td>
+          <td><code>{{ ot.id_orang_tua }}</code></td>
+          <td class="small">{{ ot.nomor_telepon }}</td>
+          <td>
+            {% for rel in ot.relasi_santri.all %}
+            <span class="badge bg-light-green text-primary-green me-1">{{ rel.santri.nama_lengkap }}</span>
+            {% empty %}<span class="text-muted small">-</span>{% endfor %}
+          </td>
+          <td>
+            {% if ot.is_verified %}<span class="badge bg-success">Terverifikasi</span>
+            {% else %}<span class="badge bg-warning text-dark">Menunggu</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'orang_tua_edit' ot.id %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'orang_tua_toggle_verify' ot.id %}" class="btn btn-sm {% if ot.is_verified %}btn-outline-warning{% else %}btn-outline-success{% endif %}" onclick="return confirm('Ubah status verifikasi {{ ot.nama }}?')" title="Toggle Verifikasi">
+              <i class="bi bi-{% if ot.is_verified %}shield-exclamation{% else %}shield-check{% endif %}"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">Tidak ada data orang tua ditemukan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+    <div class="small text-muted">Menampilkan {{ page_obj.start_index }} - {{ page_obj.end_index }} dari {{ page_obj.paginator.count }}</div>
+    <ul class="pagination pagination-sm m-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search }}&verified={{ status_filter }}">Prev</a></li>{% endif %}
+      {% for n in page_obj.paginator.page_range %}
+      <li class="page-item {% if page_obj.number == n %}active{% endif %}"><a class="page-link" href="?page={{ n }}&q={{ search }}&verified={{ status_filter }}">{{ n }}</a></li>
+      {% endfor %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search }}&verified={{ status_filter }}">Next</a></li>{% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

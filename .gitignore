@@ -1,0 +1,36 @@
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Databases & logs
+*.sqlite3
+db.sqlite3
+*.log
+
+# Static & Media files
+staticfiles/
+media/
+!media/.gitkeep
+
+# IDEs & Editor configurations
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

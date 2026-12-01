@@ -1,0 +1,76 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Manajemen Pengumuman - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Pengumuman</li>
+{% endblock %}
+{% block page_title %}Manajemen Pengumuman Publik & Internal{% endblock %}
+
+{% block action_button %}
+<div class="d-flex gap-2">
+  <a href="{% url 'kategori_pengumuman_list' %}" class="btn btn-light border"><i class="bi bi-tags me-1"></i>Kategori</a>
+  <a href="{% url 'pengumuman_add' %}" class="btn btn-sijihad-primary"><i class="bi bi-plus-circle me-1"></i>Buat Pengumuman</a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5"><input type="text" name="q" class="form-control bg-light" placeholder="Cari judul pengumuman..." value="{{ search }}"></div>
+    <div class="col-md-4">
+      <select name="visibilitas" class="form-select bg-light">
+        <option value="">Semua Visibilitas</option>
+        <option value="PUBLIK" {% if visibilitas == 'PUBLIK' %}selected{% endif %}>Publik (Landing Page)</option>
+        <option value="INTERNAL" {% if visibilitas == 'INTERNAL' %}selected{% endif %}>Internal</option>
+      </select>
+    </div>
+    <div class="col-md-3"><button type="submit" class="btn btn-sijihad-primary w-100">Filter</button></div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Judul</th>
+        <th>Kategori</th>
+        <th>Visibilitas</th>
+        <th>Status</th>
+        <th>Tanggal</th>
+        <th class="text-end">Aksi</th>
+      </tr></thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ p.judul }} {% if p.is_penting %}<span class="badge bg-danger">Penting</span>{% endif %}</div>
+            <div class="small text-muted">{{ p.ringkasan|truncatechars:60 }}</div>
+          </td>
+          <td class="small">{{ p.kategori.nama }}</td>
+          <td>
+            {% if p.tipe_visibilitas == 'PUBLIK' %}<span class="badge bg-info text-dark">Publik</span>
+            {% else %}<span class="badge bg-light-green text-primary-green">Internal ({{ p.get_target_role_display }})</span>{% endif %}
+          </td>
+          <td>
+            {% if p.status == 'DIPUBLIKASIKAN' %}<span class="badge bg-success">Dipublikasikan</span>
+            {% elif p.status == 'DRAFT' %}<span class="badge bg-secondary">Draft</span>
+            {% else %}<span class="badge bg-warning text-dark">{{ p.get_status_display }}</span>{% endif %}
+          </td>
+          <td class="small">{{ p.tanggal_publikasi|date:"d M Y" }}</td>
+          <td class="text-end">
+            <a href="{% url 'pengumuman_edit' p.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="{% url 'pengumuman_delete' p.id %}" class="d-inline" onsubmit="return confirm('Hapus pengumuman ini?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">Belum ada pengumuman.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

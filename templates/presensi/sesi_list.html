@@ -1,0 +1,133 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Sesi Presensi - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_redirect' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Sesi Presensi</li>
+{% endblock %}
+{% block page_title %}Manajemen Sesi Presensi{% endblock %}
+
+{% block action_button %}
+<button type="button" class="btn btn-sijihad-primary" data-bs-toggle="modal" data-bs-target="#bukaSesiModal">
+  <i class="bi bi-play-circle me-1"></i>Buka Sesi Presensi Baru
+</button>
+{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+<div class="card-sijihad p-4">
+  <form method="GET" class="row g-2 mb-4">
+    <div class="col-md-4">
+      <select name="status" class="form-select bg-light">
+        <option value="">Semua Status Sesi</option>
+        {% for val, label in status_choices %}
+        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-sijihad-primary w-100">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Kode & Kegiatan</th>
+        <th>Tanggal</th>
+        <th>Jam Buka - Batas Tepat</th>
+        <th>Statistik</th>
+        <th>Status</th>
+        <th class="text-end">Aksi</th>
+      </tr></thead>
+      <tbody>
+        {% for s in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-bold text-dark">{{ s.kegiatan.nama }}</div>
+            <code class="small">{{ s.kode_sesi }}</code>
+          </td>
+          <td class="small">{{ s.tanggal|date:"d M Y" }}</td>
+          <td class="small">
+            <div>Buka: {{ s.jam_buka|time:"H:i" }}</div>
+            <div class="text-muted">Batas Tepat: {{ s.batas_tepat_waktu|time:"H:i" }}</div>
+          </td>
+          <td class="small">
+            <span class="badge bg-success">{{ s.total_hadir }} Hadir</span>
+            <span class="badge bg-warning text-dark">{{ s.total_terlambat }} Telat</span>
+            <span class="badge bg-danger">{{ s.total_alfa }} Alfa</span>
+          </td>
+          <td>
+            {% if s.status == 'DIBUKA' %}<span class="badge bg-success">● Dibuka</span>
+            {% elif s.status == 'DIFINALISASI' %}<span class="badge bg-dark">Difinalisasi</span>
+            {% elif s.status == 'DITUTUP' %}<span class="badge bg-secondary">Ditutup</span>
+            {% else %}<span class="badge bg-warning text-dark">Draft</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'monitoring_presensi_detail' s.id %}" class="btn btn-sm btn-sijihad-primary">
+              <i class="bi bi-display me-1"></i>Monitor & QR
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">Belum ada sesi presensi. Klik tombol di atas untuk membuka sesi baru.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Buka Sesi -->
+<div class="modal fade" id="bukaSesiModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:16px;">
+      <form method="post" action="{% url 'sesi_presensi_buka' %}">
+        {% csrf_token %}
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold text-dark-green"><i class="bi bi-qr-code-scan me-2"></i>Buka Sesi Presensi</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Kegiatan <span class="text-danger">*</span></label>
+            <select name="kegiatan" class="form-select" required>
+              <option value="">-- Pilih Kegiatan --</option>
+              {% for k in kegiatan_all %}
+              <option value="{{ k.id }}">{{ k.nama }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Jadwal Acuan (Opsional)</label>
+            <select name="jadwal" class="form-select">
+              <option value="">-- Tanpa Jadwal Acuan --</option>
+              {% for j in jadwal_all %}
+              <option value="{{ j.id }}">{{ j.kegiatan.nama }} ({{ j.jam_mulai|time:"H:i" }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Tanggal</label>
+            <input type="date" name="tanggal" class="form-control" value="{% now 'Y-m-d' %}">
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Toleransi Tepat Waktu (menit)</label>
+              <input type="number" name="toleransi_menit" class="form-control" value="15" min="1" max="120">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Durasi Sesi (menit)</label>
+              <input type="number" name="durasi_menit" class="form-control" value="60" min="5" max="360">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sijihad-primary">Buka Sesi Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

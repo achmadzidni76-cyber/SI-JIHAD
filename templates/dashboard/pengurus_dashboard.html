@@ -1,0 +1,96 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Dashboard Pengurus - {{ SYSTEM_NAME }}{% endblock %}
+{% block page_title %}Dashboard Pengurus{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="alert border-0 mb-4" style="background:linear-gradient(135deg,#123B2A,#176B45);color:white;border-radius:16px;">
+  <div class="d-flex align-items-center">
+    <div class="me-3"><i class="bi bi-person-badge-fill" style="font-size:2.5rem;color:#D6AE55;"></i></div>
+    <div>
+      <h5 class="mb-1 fw-bold text-white">Assalamu'alaikum, {{ request.user.get_full_name|default:request.user.username }}!</h5>
+      <p class="mb-0 opacity-75">{% if pengurus %}{{ pengurus.jabatan }} &bull; {{ pengurus.get_tipe_pengurus_display }}{% endif %}</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #176B45 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#176B45;">{{ total_santri_binaan }}</div><div class="small text-muted">Santri Binaan</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #176B45 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#176B45;">{{ hadir_count }}</div><div class="small text-muted">Hadir</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #D6AE55 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#D6AE55;">{{ terlambat_count }}</div><div class="small text-muted">Terlambat</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #0dcaf0 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#0dcaf0;">{{ izin_count }}</div><div class="small text-muted">Izin</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #ffc107 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#ffc107;">{{ sakit_count }}</div><div class="small text-muted">Sakit</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #dc3545 !important;">
+      <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#dc3545;">{{ alfa_count }}</div><div class="small text-muted">Alfa</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-camera-video me-2" style="color:#176B45;"></i>Sesi Aktif</h6>
+      </div>
+      <div class="card-body">
+        {% for sesi in sesi_aktif %}
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <div class="fw-semibold small">{{ sesi.kegiatan.nama }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ sesi.tanggal|date:"d M Y" }} &bull; {{ sesi.get_status_display }}</div>
+          </div>
+          <a href="{% url 'monitoring_presensi' %}?sesi={{ sesi.id }}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Monitor</a>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-3"><i class="bi bi-camera-video-off" style="font-size:2rem;"></i><p class="mt-2 small">Tidak ada sesi aktif</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between">
+        <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clipboard2-check me-2" style="color:#D6AE55;"></i>Izin Perlu Diverifikasi</h6>
+        <a href="{% url 'pengurus_perizinan' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Semua</a>
+      </div>
+      <div class="card-body">
+        {% for izin in perizinan_pending %}
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <div class="fw-semibold small">{{ izin.santri.nama_lengkap }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ izin.get_jenis_izin_display }} &bull; {{ izin.tanggal_mulai|date:"d M Y" }}</div>
+          </div>
+          <a href="{% url 'pengurus_perizinan' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Verifikasi</a>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-3"><i class="bi bi-check-all" style="font-size:2rem;color:#176B45;"></i><p class="mt-2 small">Semua izin telah diproses</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

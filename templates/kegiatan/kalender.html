@@ -1,0 +1,39 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Kalender Kegiatan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Kalender Kegiatan</li>
+{% endblock %}
+{% block page_title %}Kalender Jadwal Kegiatan{% endblock %}
+
+{% block action_button %}
+<a href="{% url 'jadwal_list' %}" class="btn btn-light border"><i class="bi bi-list-ul me-1"></i>Daftar Jadwal</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <div id="calendar"></div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales/id.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const calendarEl = document.getElementById('calendar');
+  const events = {{ events_json|safe }};
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'timeGridWeek',
+    locale: 'id',
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+    events: events,
+    height: 'auto',
+    nowIndicator: true,
+    slotMinTime: '03:00:00',
+    slotMaxTime: '23:00:00'
+  });
+  calendar.render();
+});
+</script>
+{% endblock %}

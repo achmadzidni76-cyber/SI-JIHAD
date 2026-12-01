@@ -1,0 +1,38 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Kategori Pengumuman - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_pengumuman_list' %}">Pengumuman</a></li>
+<li class="breadcrumb-item active">Kategori</li>
+{% endblock %}
+{% block page_title %}Kategori Pengumuman{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card-sijihad p-4">
+      <h6 class="fw-bold text-dark-green mb-3">Tambah Kategori</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3"><label class="form-label small fw-semibold">Nama Kategori</label><input type="text" name="nama" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Deskripsi</label><textarea name="deskripsi" class="form-control" rows="2"></textarea></div>
+        <button type="submit" class="btn btn-sijihad-primary w-100">Simpan</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card-sijihad p-4">
+      <table class="table table-sijihad">
+        <thead><tr><th>Nama Kategori</th><th>Deskripsi</th><th>Jumlah</th></tr></thead>
+        <tbody>
+          {% for k in kategori_all %}
+          <tr><td class="fw-bold">{{ k.nama }}</td><td class="small text-muted">{{ k.deskripsi|default:"-" }}</td><td>{{ k.daftar_pengumuman.count }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted py-3">Belum ada kategori.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

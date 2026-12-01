@@ -1,0 +1,41 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Informasi Perizinan - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'santri_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Informasi Perizinan</li>
+{% endblock %}
+{% block page_title %}Riwayat Perizinan & Sakit Saya{% endblock %}
+
+{% block dashboard_content %}
+<div class="card-sijihad p-4">
+  <div class="table-responsive">
+    <table class="table table-sijihad align-middle">
+      <thead><tr>
+        <th>Jenis</th>
+        <th>Tanggal</th>
+        <th>Alasan</th>
+        <th>Status</th>
+        <th>Catatan Petugas</th>
+      </tr></thead>
+      <tbody>
+        {% for iz in daftar_izin %}
+        <tr>
+          <td class="fw-bold">{{ iz.get_jenis_izin_display }}</td>
+          <td class="small">{{ iz.tanggal_mulai|date:"d M Y" }} - {{ iz.tanggal_selesai|date:"d M Y" }}</td>
+          <td class="small">{{ iz.alasan }}</td>
+          <td>
+            {% if iz.status == 'MENUNGGU' %}<span class="badge bg-warning text-dark">Menunggu</span>
+            {% elif iz.status == 'DISETUJUI' %}<span class="badge bg-success">Disetujui</span>
+            {% else %}<span class="badge bg-danger">Ditolak</span>{% endif %}
+          </td>
+          <td class="small text-muted">{{ iz.catatan_petugas|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada catatan perizinan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
