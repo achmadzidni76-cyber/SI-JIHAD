@@ -35,8 +35,8 @@
 
 {% if selected_santri %}
 <div class="row g-4 mb-4">
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm text-center" style="border-radius:16px;">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm text-center h-100" style="border-radius:16px;">
       <div class="card-body py-4">
         {% if selected_santri.foto %}
         <img src="{{ selected_santri.foto.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:3px solid #176B45;">
@@ -57,24 +57,24 @@
       </div>
     </div>
   </div>
-  <div class="col-md-8">
+  <div class="col-lg-8">
     <div class="row g-3">
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-sm-3">
         <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #176B45 !important;">
           <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#176B45;">{{ total_hadir }}</div><div class="small text-muted">Hadir</div></div>
         </div>
       </div>
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-sm-3">
         <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #D6AE55 !important;">
           <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#D6AE55;">{{ total_terlambat }}</div><div class="small text-muted">Terlambat</div></div>
         </div>
       </div>
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-sm-3">
         <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #0dcaf0 !important;">
           <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#0dcaf0;">{{ total_izin }}</div><div class="small text-muted">Izin</div></div>
         </div>
       </div>
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-sm-3">
         <div class="card border-0 shadow-sm text-center" style="border-radius:14px;border-top:4px solid #dc3545 !important;">
           <div class="card-body py-3"><div class="fw-bold fs-3" style="color:#dc3545;">{{ total_alfa }}</div><div class="small text-muted">Alfa</div></div>
         </div>
@@ -82,7 +82,7 @@
       <div class="col-12">
         <div class="card border-0 shadow-sm" style="border-radius:14px;">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <span class="fw-semibold small">Persentase Kehadiran</span>
               <span class="fw-bold" style="color:#176B45;">{{ persentase_kehadiran }}%</span>
             </div>
@@ -97,9 +97,9 @@
 </div>
 
 <div class="row g-4">
-  <div class="col-md-7">
-    <div class="card border-0 shadow-sm" style="border-radius:16px;">
-      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clock-history me-2" style="color:#D6AE55;"></i>Riwayat Presensi Terakhir</h6>
         <a href="{% url 'orang_tua_riwayat' %}?santri_id={{ selected_santri.id }}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Semua</a>
       </div>
@@ -133,9 +133,9 @@
       </div>
     </div>
   </div>
-  <div class="col-md-5">
-    <div class="card border-0 shadow-sm" style="border-radius:16px;">
-      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-envelope-paper me-2" style="color:#176B45;"></i>Pengajuan Izin</h6>
         <a href="{% url 'orang_tua_pengajuan_izin' %}" class="btn btn-sm" style="background:#176B45;color:white;">+ Ajukan Izin</a>
       </div>

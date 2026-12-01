@@ -22,16 +22,18 @@
   </div>
   <div class="col-md-8">
     <div class="card-sijihad p-4">
-      <table class="table table-sijihad">
-        <thead><tr><th>Nama Kategori</th><th>Deskripsi</th><th>Jumlah</th></tr></thead>
-        <tbody>
-          {% for k in kategori_all %}
-          <tr><td class="fw-bold">{{ k.nama }}</td><td class="small text-muted">{{ k.deskripsi|default:"-" }}</td><td>{{ k.daftar_pengumuman.count }}</td></tr>
-          {% empty %}
-          <tr><td colspan="3" class="text-center text-muted py-3">Belum ada kategori.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-sijihad align-middle">
+          <thead><tr><th>Nama Kategori</th><th>Deskripsi</th><th>Jumlah</th></tr></thead>
+          <tbody>
+            {% for k in kategori_all %}
+            <tr><td class="fw-bold">{{ k.nama }}</td><td class="small text-muted">{{ k.deskripsi|default:"-" }}</td><td>{{ k.daftar_pengumuman.count }}</td></tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Belum ada kategori.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>

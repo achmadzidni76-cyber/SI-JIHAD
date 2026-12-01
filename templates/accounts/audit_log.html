@@ -69,7 +69,7 @@
 
   <!-- Pagination -->
   {% if page_obj.has_other_pages %}
-  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
     <div class="small text-muted">Total: {{ page_obj.paginator.count }} catatan aktivitas</div>
     <ul class="pagination pagination-sm m-0">
       {% if page_obj.has_previous %}

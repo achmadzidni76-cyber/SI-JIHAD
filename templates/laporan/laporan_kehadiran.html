@@ -8,7 +8,7 @@
 {% block page_title %}Laporan Kehadiran Santri{% endblock %}
 
 {% block action_button %}
-<div class="d-flex gap-2">
+<div class="d-flex flex-wrap gap-2">
   <a href="{% url 'export_excel_presensi' %}?tgl_mulai={{ tgl_mulai }}&tgl_selesai={{ tgl_selesai }}&kegiatan={{ kegiatan_id }}&kelas={{ kelas_id }}&kamar={{ kamar_id }}" class="btn btn-outline-success">
     <i class="bi bi-file-earmark-excel me-1"></i>Ekspor Excel
   </a>
@@ -22,42 +22,42 @@
 <!-- Filter -->
 <div class="card-sijihad p-4 mb-4">
   <form method="GET" class="row g-2 align-items-end">
-    <div class="col-md-2"><label class="form-label small fw-semibold">Dari Tanggal</label><input type="date" name="tgl_mulai" class="form-control" value="{{ tgl_mulai }}"></div>
-    <div class="col-md-2"><label class="form-label small fw-semibold">Sampai Tanggal</label><input type="date" name="tgl_selesai" class="form-control" value="{{ tgl_selesai }}"></div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-4 col-xl-2"><label class="form-label small fw-semibold">Dari Tanggal</label><input type="date" name="tgl_mulai" class="form-control" value="{{ tgl_mulai }}"></div>
+    <div class="col-6 col-md-4 col-xl-2"><label class="form-label small fw-semibold">Sampai Tanggal</label><input type="date" name="tgl_selesai" class="form-control" value="{{ tgl_selesai }}"></div>
+    <div class="col-12 col-md-4 col-xl-3">
       <label class="form-label small fw-semibold">Kegiatan</label>
       <select name="kegiatan" class="form-select">
         <option value="">Semua Kegiatan</option>
         {% for k in daftar_kegiatan %}<option value="{{ k.id }}" {% if kegiatan_id == k.id|stringformat:'i' %}selected{% endif %}>{{ k.nama }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-5 col-xl-2">
       <label class="form-label small fw-semibold">Kelas</label>
       <select name="kelas" class="form-select">
         <option value="">Semua Kelas</option>
         {% for kl in daftar_kelas %}<option value="{{ kl.id }}" {% if kelas_id == kl.id|stringformat:'i' %}selected{% endif %}>{{ kl.nama_kelas }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-5 col-xl-2">
       <label class="form-label small fw-semibold">Kamar</label>
       <select name="kamar" class="form-select">
         <option value="">Semua Kamar</option>
         {% for km in daftar_kamar %}<option value="{{ km.id }}" {% if kamar_id == km.id|stringformat:'i' %}selected{% endif %}>{{ km.nama_kamar }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-md-1"><button type="submit" class="btn btn-sijihad-primary w-100"><i class="bi bi-funnel"></i></button></div>
+    <div class="col-12 col-md-2 col-xl-1"><button type="submit" class="btn btn-sijihad-primary w-100" title="Terapkan Filter"><i class="bi bi-funnel"></i><span class="d-xl-none ms-1">Filter</span></button></div>
   </form>
 </div>
 
 <!-- Stats + Chart -->
 <div class="row g-4 mb-4">
-  <div class="col-md-5">
+  <div class="col-lg-5">
     <div class="card-sijihad p-4 h-100">
       <h6 class="fw-bold text-dark-green mb-3">Ringkasan Status</h6>
       <canvas id="reportChart" height="220"></canvas>
     </div>
   </div>
-  <div class="col-md-7">
+  <div class="col-lg-7">
     <div class="card-sijihad p-4 h-100">
       <h6 class="fw-bold text-dark-green mb-3">Rekapitulasi Per Kegiatan</h6>
       <div class="table-responsive">

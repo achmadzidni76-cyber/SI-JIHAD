@@ -8,7 +8,7 @@
 {% block page_title %}Jadwal Kegiatan Pesantren{% endblock %}
 
 {% block action_button %}
-<div class="d-flex gap-2">
+<div class="d-flex flex-wrap gap-2">
   <a href="{% url 'kalender_kegiatan' %}" class="btn btn-light border"><i class="bi bi-calendar3 me-1"></i>Kalender</a>
   {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
   <a href="{% url 'jadwal_add' %}" class="btn btn-sijihad-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Jadwal</a>

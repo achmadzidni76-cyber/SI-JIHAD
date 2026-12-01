@@ -8,21 +8,26 @@
   <nav class="navbar navbar-expand-lg navbar-landing py-2 px-3">
     <div class="container-fluid px-1">
       <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'landing_home' %}">
-        <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 42px; height: 42px; object-fit: contain;">
+        <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 40px; height: 40px; object-fit: contain;">
         <div>
           <span class="fw-bold fs-5 text-dark-green d-block leading-tight">{{ SYSTEM_NAME }}</span>
           <span class="text-muted d-block" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em;">AL-HIKMAH 2 BREBES</span>
         </div>
       </a>
-      <div class="d-flex align-items-center gap-2">
-        <a href="{% url 'landing_home' %}" class="btn btn-outline-secondary btn-sm me-2">
-          <i class="bi bi-arrow-left"></i> Beranda
-        </a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'dashboard_redirect' %}" class="btn btn-sijihad-primary btn-sm">Dashboard</a>
-        {% else %}
-          <a href="{% url 'login' %}" class="btn btn-sijihad-primary btn-sm">Masuk Sistem</a>
-        {% endif %}
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPublicList" aria-label="Buka Navigasi">
+        <i class="bi bi-list fs-2 text-primary-green"></i>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarPublicList">
+        <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-2 mt-lg-0">
+          <a href="{% url 'landing_home' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Beranda
+          </a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard_redirect' %}" class="btn btn-sijihad-primary btn-sm">Dashboard</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-sijihad-primary btn-sm">Masuk Sistem</a>
+          {% endif %}
+        </div>
       </div>
     </div>
   </nav>
@@ -37,15 +42,15 @@
     
     <!-- Search Bar & Category Filter -->
     <div class="row justify-content-center mt-4">
-      <div class="col-lg-8">
+      <div class="col-lg-9">
         <form method="GET" action="{% url 'public_pengumuman_list' %}" class="card-sijihad p-2 bg-white d-flex flex-column flex-md-row gap-2 shadow-sm">
           <div class="input-group flex-grow-1">
             <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-search"></i></span>
             <input type="text" name="q" class="form-control border-0" placeholder="Cari kata kunci pengumuman..." value="{{ search_query }}">
           </div>
 
-          <div class="d-flex gap-2">
-            <select name="kategori" class="form-select border-0 bg-light" style="min-width: 170px;">
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <select name="kategori" class="form-select border-0 bg-light">
               <option value="">Semua Kategori</option>
               {% for kat in kategori_list %}
                 <option value="{{ kat.slug }}" {% if selected_kategori == kat.slug %}selected{% endif %}>{{ kat.nama }}</option>
@@ -75,7 +80,7 @@
           {% endif %}
 
           <div class="p-4 d-flex flex-column flex-grow-1">
-            <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
               <span class="badge bg-light-green text-primary-green">{{ item.kategori.nama }}</span>
               <small class="text-muted"><i class="bi bi-calendar3 me-1"></i> {{ item.tanggal_publikasi|date:"d M Y" }}</small>
             </div>

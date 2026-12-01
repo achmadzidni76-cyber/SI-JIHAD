@@ -4,6 +4,11 @@
  */
 
 document.addEventListener('DOMContentLoaded', function () {
+  // 0. Global Chart.js Font Family (Poppins)
+  if (typeof Chart !== 'undefined') {
+    Chart.defaults.font.family = "'Poppins', sans-serif";
+  }
+
   // 1. Initialize AOS (Animate On Scroll)
   if (typeof AOS !== 'undefined') {
     AOS.init({
@@ -14,33 +19,56 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 2. Real-time Clock (WIB - Asia/Jakarta)
+  // 2. Real-time Clock (WIB - Asia/Jakarta, responsive compact format on mobile)
   const clockElement = document.getElementById('liveClockWIB');
   if (clockElement) {
     function updateClock() {
       const now = new Date();
-      const options = {
-        timeZone: 'Asia/Jakarta',
-        weekday: 'long',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      };
+      const isMobile = window.innerWidth < 576;
+      const options = isMobile
+        ? {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }
+        : {
+            timeZone: 'Asia/Jakarta',
+            weekday: 'long',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          };
       clockElement.textContent = new Intl.DateTimeFormat('id-ID', options).format(now) + ' WIB';
     }
     updateClock();
     setInterval(updateClock, 1000);
+    window.addEventListener('resize', updateClock, { passive: true });
   }
 
   // 3. Sidebar Toggle (Mobile Offcanvas + Desktop Collapse with Persistence)
   const sidebar = document.getElementById('dashboardSidebar');
   const sidebarToggleMobile = document.getElementById('sidebarToggle');
+  const sidebarCloseMobile = document.getElementById('sidebarCloseMobile');
   const sidebarToggleDesktop = document.getElementById('sidebarCollapseDesktop');
   const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+  function closeMobileSidebar() {
+    if (sidebar) sidebar.classList.remove('show');
+    if (sidebarOverlay) sidebarOverlay.classList.add('d-none');
+    document.body.classList.remove('sidebar-mobile-open');
+  }
+
+  function openMobileSidebar() {
+    if (sidebar) sidebar.classList.add('show');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('d-none');
+    document.body.classList.add('sidebar-mobile-open');
+  }
 
   // Restore desktop collapsed preference
   if (window.innerWidth >= 992 && localStorage.getItem('sijihad_sidebar_collapsed') === '1') {
@@ -57,18 +85,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (sidebarToggleMobile && sidebar) {
     sidebarToggleMobile.addEventListener('click', function () {
-      sidebar.classList.toggle('show');
-      if (sidebarOverlay) {
-        sidebarOverlay.classList.toggle('d-none');
+      if (sidebar.classList.contains('show')) {
+        closeMobileSidebar();
+      } else {
+        openMobileSidebar();
       }
     });
   }
 
-  if (sidebarOverlay && sidebar) {
-    sidebarOverlay.addEventListener('click', function () {
-      sidebar.classList.remove('show');
-      sidebarOverlay.classList.add('d-none');
-    });
+  if (sidebarCloseMobile) {
+    sidebarCloseMobile.addEventListener('click', closeMobileSidebar);
+  }
+
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar && sidebar.classList.contains('show')) {
+      closeMobileSidebar();
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (window.innerWidth >= 992 && sidebar && sidebar.classList.contains('show')) {
+      closeMobileSidebar();
+    }
+  }, { passive: true });
+
+  // Floating navbar scrolled elevation
+  const floatingNavbar = document.querySelector('.navbar-landing');
+  if (floatingNavbar) {
+    const syncNavbarScroll = () => {
+      floatingNavbar.classList.toggle('scrolled', window.scrollY > 24);
+    };
+    syncNavbarScroll();
+    window.addEventListener('scroll', syncNavbarScroll, { passive: true });
   }
 
   // 4. Initialize Tooltips

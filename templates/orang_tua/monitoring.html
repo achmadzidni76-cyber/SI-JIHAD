@@ -21,7 +21,7 @@
 
 {% if selected_santri %}
 <div class="card-sijihad p-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
       <h5 class="fw-bold text-dark-green m-0">{{ selected_santri.nama_lengkap }}</h5>
       <div class="small text-muted">NIS: {{ selected_santri.nis }} &bull; {{ selected_santri.kelas.nama_kelas|default:"-" }} &bull; {{ selected_santri.kamar.nama_kamar|default:"-" }}</div>

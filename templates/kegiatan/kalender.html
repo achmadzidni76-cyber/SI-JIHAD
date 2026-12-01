@@ -23,15 +23,24 @@
 document.addEventListener('DOMContentLoaded', function() {
   const calendarEl = document.getElementById('calendar');
   const events = {{ events_json|safe }};
+  const isMobile = window.innerWidth < 768;
   const calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridWeek',
+    initialView: isMobile ? 'listWeek' : 'timeGridWeek',
     locale: 'id',
-    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listWeek' },
     events: events,
     height: 'auto',
     nowIndicator: true,
     slotMinTime: '03:00:00',
-    slotMaxTime: '23:00:00'
+    slotMaxTime: '23:00:00',
+    windowResize: function () {
+      const mobileNow = window.innerWidth < 768;
+      if (mobileNow && calendar.view.type === 'timeGridWeek') {
+        calendar.changeView('listWeek');
+      } else if (!mobileNow && calendar.view.type === 'listWeek') {
+        calendar.changeView('timeGridWeek');
+      }
+    }
   });
   calendar.render();
 });

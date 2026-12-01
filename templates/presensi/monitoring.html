@@ -13,7 +13,7 @@
 {% if sesi %}
 <div class="row g-4 mb-4">
   <!-- QR Code Card -->
-  <div class="col-md-4">
+  <div class="col-lg-4">
     <div class="card-sijihad p-4 text-center h-100">
       <h6 class="fw-bold text-dark-green mb-1">{{ sesi.kegiatan.nama }}</h6>
       <code class="small d-block mb-3">{{ sesi.kode_sesi }}</code>
@@ -38,39 +38,39 @@
   </div>
 
   <!-- Stats & Session Selector -->
-  <div class="col-md-8">
+  <div class="col-lg-8">
     <div class="card-sijihad p-4 mb-3">
       <form method="GET" action="{% url 'monitoring_presensi' %}" class="row g-2 align-items-center">
-        <div class="col-md-8">
+        <div class="col-sm-8">
           <select name="sesi" class="form-select" onchange="this.form.submit()">
             {% for s_opt in daftar_sesi %}
             <option value="{{ s_opt.id }}" {% if s_opt.id == sesi.id %}selected{% endif %}>{{ s_opt.kegiatan.nama }} - {{ s_opt.tanggal|date:"d M Y" }} ({{ s_opt.get_status_display }})</option>
             {% endfor %}
           </select>
         </div>
-        <div class="col-md-4 text-end">
+        <div class="col-sm-4 text-end">
           <a href="{% url 'pengurus_presensi_manual' %}?sesi={{ sesi.id }}" class="btn btn-sijihad-primary w-100"><i class="bi bi-pencil-square me-1"></i>Input Manual</a>
         </div>
       </form>
     </div>
 
     <div class="row g-2">
-      <div class="col-4 col-md-2">
+      <div class="col-4 col-sm-2">
         <div class="card-sijihad p-3 text-center"><div class="fw-bold fs-4 text-primary-green">{{ sesi.total_hadir }}</div><div class="small text-muted">Hadir</div></div>
       </div>
-      <div class="col-4 col-md-2">
+      <div class="col-4 col-sm-2">
         <div class="card-sijihad p-3 text-center"><div class="fw-bold fs-4" style="color:#D6AE55;">{{ sesi.total_terlambat }}</div><div class="small text-muted">Telat</div></div>
       </div>
-      <div class="col-4 col-md-2">
+      <div class="col-4 col-sm-2">
         <div class="card-sijihad p-3 text-center"><div class="fw-bold fs-4 text-info">{{ sesi.total_izin }}</div><div class="small text-muted">Izin</div></div>
       </div>
-      <div class="col-4 col-md-2">
+      <div class="col-4 col-sm-2">
         <div class="card-sijihad p-3 text-center"><div class="fw-bold fs-4 text-warning">{{ sesi.total_sakit }}</div><div class="small text-muted">Sakit</div></div>
       </div>
-      <div class="col-4 col-md-2">
+      <div class="col-4 col-sm-2">
         <div class="card-sijihad p-3 text-center"><div class="fw-bold fs-4 text-danger">{{ sesi.total_alfa }}</div><div class="small text-muted">Alfa</div></div>
       </div>
-      <div class="col-4 col-md-2">
+      <div class="col-4 col-sm-2">
         <div class="card-sijihad p-3 text-center"><div class="fw-bold fs-4 text-secondary">{{ sesi.total_belum_presensi }}</div><div class="small text-muted">Belum</div></div>
       </div>
     </div>

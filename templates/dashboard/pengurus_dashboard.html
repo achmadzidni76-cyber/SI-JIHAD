@@ -51,19 +51,19 @@
 </div>
 
 <div class="row g-4">
-  <div class="col-md-6">
-    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:16px;">
       <div class="card-header bg-white border-0 pt-4 px-4">
         <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-camera-video me-2" style="color:#176B45;"></i>Sesi Aktif</h6>
       </div>
       <div class="card-body">
         {% for sesi in sesi_aktif %}
-        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
-          <div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="min-w-0">
             <div class="fw-semibold small">{{ sesi.kegiatan.nama }}</div>
             <div class="text-muted" style="font-size:0.75rem;">{{ sesi.tanggal|date:"d M Y" }} &bull; {{ sesi.get_status_display }}</div>
           </div>
-          <a href="{% url 'monitoring_presensi' %}?sesi={{ sesi.id }}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Monitor</a>
+          <a href="{% url 'monitoring_presensi' %}?sesi={{ sesi.id }}" class="btn btn-sm flex-shrink-0" style="background:#EAF3ED;color:#176B45;">Monitor</a>
         </div>
         {% empty %}
         <div class="text-center text-muted py-3"><i class="bi bi-camera-video-off" style="font-size:2rem;"></i><p class="mt-2 small">Tidak ada sesi aktif</p></div>
@@ -71,20 +71,20 @@
       </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card border-0 shadow-sm" style="border-radius:16px;">
-      <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100" style="border-radius:16px;">
+      <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-clipboard2-check me-2" style="color:#D6AE55;"></i>Izin Perlu Diverifikasi</h6>
         <a href="{% url 'pengurus_perizinan' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Semua</a>
       </div>
       <div class="card-body">
         {% for izin in perizinan_pending %}
-        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
-          <div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="min-w-0">
             <div class="fw-semibold small">{{ izin.santri.nama_lengkap }}</div>
             <div class="text-muted" style="font-size:0.75rem;">{{ izin.get_jenis_izin_display }} &bull; {{ izin.tanggal_mulai|date:"d M Y" }}</div>
           </div>
-          <a href="{% url 'pengurus_perizinan' %}" class="btn btn-sm" style="background:#EAF3ED;color:#176B45;">Verifikasi</a>
+          <a href="{% url 'pengurus_perizinan' %}" class="btn btn-sm flex-shrink-0" style="background:#EAF3ED;color:#176B45;">Verifikasi</a>
         </div>
         {% empty %}
         <div class="text-center text-muted py-3"><i class="bi bi-check-all" style="font-size:2rem;color:#176B45;"></i><p class="mt-2 small">Semua izin telah diproses</p></div>

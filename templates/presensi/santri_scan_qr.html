@@ -49,7 +49,14 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   if (typeof Html5QrcodeScanner !== 'undefined') {
-    const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 220 });
+    const scanner = new Html5QrcodeScanner("reader", {
+      fps: 10,
+      qrbox: function(viewfinderWidth, viewfinderHeight) {
+        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+        const size = Math.max(150, Math.min(250, Math.floor(minEdge * 0.72)));
+        return { width: size, height: size };
+      }
+    });
     scanner.render(function(decodedText) {
       document.getElementById('qrTokenInput').value = decodedText;
       scanner.clear();

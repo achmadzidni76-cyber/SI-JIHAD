@@ -14,7 +14,7 @@
 {% block dashboard_content %}
 <div class="card-sijihad p-4">
   {% for n in page_obj %}
-  <div class="d-flex justify-content-between align-items-center p-3 mb-2 rounded {% if not n.is_read %}bg-light-green{% else %}border{% endif %}">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 mb-2 rounded {% if not n.is_read %}bg-light-green{% else %}border{% endif %}">
     <div>
       <div class="fw-bold text-dark-green">{{ n.judul }} {% if not n.is_read %}<span class="badge bg-danger ms-1">Baru</span>{% endif %}</div>
       <div class="small text-muted">{{ n.pesan }}</div>

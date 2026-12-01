@@ -19,11 +19,13 @@
         <h5 class="fw-bold text-dark-green">{{ kegiatan.nama }}</h5>
         <span class="badge" style="background:{{ kegiatan.kategori.warna_label }}20;color:{{ kegiatan.kategori.warna_label }};">{{ kegiatan.kategori.nama }}</span>
       </div>
-      <table class="table table-sm table-borderless">
-        <tr><td class="text-muted small">Target</td><td class="small fw-semibold">{{ kegiatan.get_target_peserta_display }}</td></tr>
-        <tr><td class="text-muted small">Status</td><td>{% if kegiatan.status %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td></tr>
-        <tr><td class="text-muted small">Total Jadwal</td><td class="small fw-bold text-primary-green">{{ jadwal_list.count }}</td></tr>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-sm table-borderless">
+          <tr><td class="text-muted small">Target</td><td class="small fw-semibold">{{ kegiatan.get_target_peserta_display }}</td></tr>
+          <tr><td class="text-muted small">Status</td><td>{% if kegiatan.status %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td></tr>
+          <tr><td class="text-muted small">Total Jadwal</td><td class="small fw-bold text-primary-green">{{ jadwal_list.count }}</td></tr>
+        </table>
+      </div>
       <p class="small text-muted">{{ kegiatan.deskripsi|default:"Tidak ada deskripsi." }}</p>
       {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
       <div class="d-flex gap-2">
@@ -35,7 +37,7 @@
   </div>
   <div class="col-md-8">
     <div class="card-sijihad p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h6 class="fw-bold m-0 text-dark-green"><i class="bi bi-clock me-2"></i>Jadwal Pelaksanaan</h6>
         {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
         <a href="{% url 'jadwal_add' %}" class="btn btn-sm btn-sijihad-primary">+ Tambah Jadwal</a>
