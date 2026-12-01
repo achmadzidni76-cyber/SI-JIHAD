@@ -5,6 +5,7 @@ Configured for Local Development (XAMPP MySQL) & Vercel Serverless + Neon Postgr
 import os
 import tempfile
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 import dj_database_url
 
@@ -14,6 +15,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load environment variables from .env if it exists (local development)
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
+# Environment Detection
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
 # Security, Debug & Hosts
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 SECRET_KEY = (
@@ -22,25 +26,39 @@ SECRET_KEY = (
     or "development-only-key-sijihad-alhikmah2-2026"
 )
 
+_vercel_hosts = [
+    h.strip()
+    for h in [
+        os.environ.get("VERCEL_URL", ""),
+        os.environ.get("VERCEL_BRANCH_URL", ""),
+        os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", ""),
+    ]
+    if h.strip()
+]
 _env_hosts = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+
 ALLOWED_HOSTS = list(dict.fromkeys([
+    "sijihad.vercel.app",
     ".vercel.app",
     "localhost",
     "127.0.0.1",
-] + _env_hosts))
+] + _vercel_hosts + _env_hosts))
 
+_vercel_origins = [f"https://{h}" for h in _vercel_hosts]
 _env_csrf = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
+    "https://sijihad.vercel.app",
     "https://*.vercel.app",
     "http://127.0.0.1",
     "http://localhost",
-] + _env_csrf))
+] + _vercel_origins + _env_csrf))
 
 # Reverse Proxy & Production HTTPS Security (Vercel)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
 
-if not DEBUG and os.environ.get('VERCEL'):
+if not DEBUG and IS_VERCEL:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
@@ -110,9 +128,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # ==========================================================================
 # Database Configuration:
-# 1. Production (Neon PostgreSQL on Vercel): via DATABASE_URL
-# 2. Local Development (XAMPP MySQL): via DB_* (default sijihad_db)
-# 3. Safe fallback during Vercel build if DATABASE_URL is not yet configured
+# 1. Production / Vercel (Neon PostgreSQL): WAJIB menggunakan DATABASE_URL
+#    (mendukung alias POSTGRES_URL / NEON_DATABASE_URL dari integrasi Vercel).
+#    Tidak ada silent fallback ke SQLite pada environment production/Vercel.
+# 2. Local Development (DEBUG=True dan bukan Vercel): MySQL XAMPP (atau SQLite lokal).
 # ==========================================================================
 def _build_mysql_ssl_options():
     ca_pem = os.environ.get('DB_SSL_CA_PEM', '').strip()
@@ -130,7 +149,13 @@ def _build_mysql_ssl_options():
     return None
 
 
-DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+DATABASE_URL = (
+    os.environ.get('DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('NEON_DATABASE_URL')
+    or ''
+).strip()
+
 DB_ENGINE = os.environ.get('DB_ENGINE', 'mysql').strip().lower()
 DB_NAME = os.environ.get('DB_NAME', 'sijihad_db')
 DB_USER = os.environ.get('DB_USER', 'root')
@@ -142,17 +167,16 @@ if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.config(
             default=DATABASE_URL,
-            conn_max_age=0,
+            conn_max_age=0 if IS_VERCEL else 600,
             ssl_require=True,
         )
     }
-elif os.environ.get('VERCEL') and DB_HOST in ('127.0.0.1', 'localhost', ''):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': os.path.join(tempfile.gettempdir(), 'db.sqlite3'),
-        }
-    }
+elif IS_VERCEL or not DEBUG:
+    raise ImproperlyConfigured(
+        "Konfigurasi database production tidak lengkap: environment variable DATABASE_URL "
+        "(Neon PostgreSQL) belum diatur. Atur DATABASE_URL pada Vercel Settings -> Environment Variables "
+        "dengan connection string Neon PostgreSQL (?sslmode=require)."
+    )
 elif DB_ENGINE == 'mysql':
     mysql_options = {
         'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
@@ -212,7 +236,7 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(tempfile.gettempdir(), 'media') if os.environ.get('VERCEL') else os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.path.join(tempfile.gettempdir(), 'media') if IS_VERCEL else os.path.join(BASE_DIR, 'media')
 
 WHITENOISE_MANIFEST_STRICT = False
 WHITENOISE_USE_FINDERS = True
