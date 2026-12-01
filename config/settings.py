@@ -1,8 +1,9 @@
 """
 Django settings for SI JIHAD (Pondok Pesantren Al-Hikmah 2 Brebes)
-Optimized for Local Development & Render Production Deployment
+Configured for Local Development (XAMPP MySQL) & Vercel Serverless + Neon PostgreSQL
 """
 import os
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
@@ -10,24 +11,42 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from .env if it exists
+# Load environment variables from .env if it exists (local development)
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-# Secret Key & Debug
+# Security, Debug & Hosts
 DEBUG = os.environ.get("DEBUG", "False") == "True"
-SECRET_KEY = os.environ.get("SECRET_KEY", "development-only-key-sijihad-alhikmah2-2026")
+SECRET_KEY = (
+    os.environ.get("DJANGO_SECRET_KEY")
+    or os.environ.get("SECRET_KEY")
+    or "development-only-key-sijihad-alhikmah2-2026"
+)
 
-ALLOWED_HOSTS = [
-    ".onrender.com",
+_env_hosts = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+ALLOWED_HOSTS = list(dict.fromkeys([
+    ".vercel.app",
     "localhost",
     "127.0.0.1",
-] + [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+] + _env_hosts))
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://*.onrender.com",
+_env_csrf = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
+    "https://*.vercel.app",
     "http://127.0.0.1",
     "http://localhost",
-] + [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+] + _env_csrf))
+
+# Reverse Proxy & Production HTTPS Security (Vercel)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+if not DEBUG and os.environ.get('VERCEL'):
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # Application definition
 INSTALLED_APPS = [
@@ -89,48 +108,78 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+# ==========================================================================
 # Database Configuration:
-# 1. If DATABASE_URL is set (Render PostgreSQL), use dj_database_url
-# 2. Otherwise check DB_ENGINE for local MySQL (XAMPP) or SQLite fallback
-DATABASE_URL = os.environ.get('DATABASE_URL')
+# 1. Production (Neon PostgreSQL on Vercel): via DATABASE_URL
+# 2. Local Development (XAMPP MySQL): via DB_* (default sijihad_db)
+# 3. Safe fallback during Vercel build if DATABASE_URL is not yet configured
+# ==========================================================================
+def _build_mysql_ssl_options():
+    ca_pem = os.environ.get('DB_SSL_CA_PEM', '').strip()
+    ca_path = os.environ.get('DB_SSL_CA', '').strip()
+    db_ssl = os.environ.get('DB_SSL', 'False') == 'True'
+    if ca_pem:
+        pem_file = os.path.join(tempfile.gettempdir(), 'sijihad_mysql_ca.pem')
+        with open(pem_file, 'w', encoding='utf-8') as fp:
+            fp.write(ca_pem.replace('\\n', '\n'))
+        return {'ca': pem_file}
+    if ca_path and os.path.exists(ca_path):
+        return {'ca': ca_path}
+    if db_ssl:
+        return {'verify_mode': False}
+    return None
+
+
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+DB_ENGINE = os.environ.get('DB_ENGINE', 'mysql').strip().lower()
+DB_NAME = os.environ.get('DB_NAME', 'sijihad_db')
+DB_USER = os.environ.get('DB_USER', 'root')
+DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
+DB_PORT = os.environ.get('DB_PORT', '3306')
+
 if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.config(
             default=DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True if ('postgres' in DATABASE_URL or 'render' in DATABASE_URL) else False,
+            conn_max_age=0,
+            ssl_require=True,
         )
     }
-else:
-    DB_ENGINE = os.getenv('DB_ENGINE', 'mysql')
-    DB_NAME = os.getenv('DB_NAME', 'sijihad_db')
-    DB_USER = os.getenv('DB_USER', 'root')
-    DB_PASSWORD = os.getenv('DB_PASSWORD', '')
-    DB_HOST = os.getenv('DB_HOST', '127.0.0.1')
-    DB_PORT = os.getenv('DB_PORT', '3306')
+elif os.environ.get('VERCEL') and DB_HOST in ('127.0.0.1', 'localhost', ''):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.path.join(tempfile.gettempdir(), 'db.sqlite3'),
+        }
+    }
+elif DB_ENGINE == 'mysql':
+    mysql_options = {
+        'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        'charset': 'utf8mb4',
+    }
+    ssl_opts = _build_mysql_ssl_options()
+    if ssl_opts:
+        mysql_options['ssl'] = ssl_opts
 
-    if DB_ENGINE == 'mysql':
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.mysql',
-                'NAME': DB_NAME,
-                'USER': DB_USER,
-                'PASSWORD': DB_PASSWORD,
-                'HOST': DB_HOST,
-                'PORT': DB_PORT,
-                'OPTIONS': {
-                    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-                    'charset': 'utf8mb4',
-                }
-            }
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': DB_NAME,
+            'USER': DB_USER,
+            'PASSWORD': DB_PASSWORD,
+            'HOST': DB_HOST,
+            'PORT': DB_PORT,
+            'OPTIONS': mysql_options,
         }
-    else:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': BASE_DIR / 'db.sqlite3',
-            }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -153,24 +202,32 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization & Timezone
 LANGUAGE_CODE = 'id'
-TIME_ZONE = os.getenv('TIME_ZONE', 'Asia/Jakarta')
+TIME_ZONE = os.environ.get('TIME_ZONE', 'Asia/Jakarta')
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
+# Static & Media Files Configuration (Django 6.1 STORAGES + WhiteNoise)
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-# WhiteNoise Static Storage
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-WHITENOISE_MANIFEST_STRICT = False
-
-# Media files
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.path.join(tempfile.gettempdir(), 'media') if os.environ.get('VERCEL') else os.path.join(BASE_DIR, 'media')
 
-# Auth Redirects
+WHITENOISE_MANIFEST_STRICT = False
+WHITENOISE_USE_FINDERS = True
+
+# Storage Backends (Django 6.1+)
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
+# Auth Redirects & Custom Error View
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard_redirect'
 LOGOUT_REDIRECT_URL = 'landing_home'
@@ -179,6 +236,6 @@ CSRF_FAILURE_VIEW = 'apps.landing.views.csrf_failure_view'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Pesantren Identity Constants
-PESANTREN_NAME = os.getenv('PESANTREN_NAME', 'Pondok Pesantren Al-Hikmah 2 Brebes')
-SYSTEM_NAME = os.getenv('SYSTEM_NAME', 'SI JIHAD')
-SYSTEM_TAGLINE = os.getenv('SYSTEM_TAGLINE', 'Mengintegrasikan Presensi, Administrasi, dan Monitoring Santri')
+PESANTREN_NAME = os.environ.get('PESANTREN_NAME', 'Pondok Pesantren Al-Hikmah 2 Brebes')
+SYSTEM_NAME = os.environ.get('SYSTEM_NAME', 'SI JIHAD')
+SYSTEM_TAGLINE = os.environ.get('SYSTEM_TAGLINE', 'Mengintegrasikan Presensi, Administrasi, dan Monitoring Santri')

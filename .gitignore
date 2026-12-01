@@ -31,6 +31,9 @@ media/
 *.swp
 *.swo
 
+# Deployment / CLI temp
+.vercel
+
 # OS files
 .DS_Store
 Thumbs.db
