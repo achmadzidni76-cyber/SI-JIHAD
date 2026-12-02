@@ -1,7 +1,10 @@
+import datetime
 import io
+import re
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
@@ -326,3 +329,367 @@ def santri_export_excel(request):
     response['Content-Disposition'] = f'attachment; filename="data_santri_sijihad_{timestamp}.xlsx"'
     wb.save(response)
     return response
+
+
+def _normalize_excel_header(value):
+    return re.sub(r'[^a-z0-9]', '', str(value or '').strip().lower())
+
+
+def _parse_excel_date(value):
+    if value is None or value == '':
+        return None
+    if isinstance(value, datetime.datetime):
+        return value.date()
+    if isinstance(value, datetime.date):
+        return value
+    raw = str(value).strip()
+    if not raw or raw == '-':
+        return None
+    for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%Y/%m/%d'):
+        try:
+            return datetime.datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _parse_gender(value):
+    raw = str(value or '').strip().upper()
+    if raw in ('L', 'LK', 'LAKI', 'LAKI-LAKI', 'LAKI LAKI', 'MALE'):
+        return 'L'
+    if raw in ('P', 'PR', 'PEREMPUAN', 'WANITA', 'FEMALE'):
+        return 'P'
+    return None
+
+
+def _parse_status_santri(value):
+    raw = str(value or '').strip().upper()
+    valid = {'AKTIF', 'LULUS', 'MUTASI', 'NONAKTIF'}
+    return raw if raw in valid else 'AKTIF'
+
+
+@admin_required
+def santri_import_template(request):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Template Import Santri"
+
+    headers = [
+        "NIS", "Nama Lengkap", "Jenis Kelamin", "Tempat Lahir",
+        "Tanggal Lahir", "Alamat", "No HP", "Tanggal Masuk",
+        "Kelas", "Kamar", "Tahun Ajaran", "Status",
+    ]
+    ws.append(headers)
+
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="176B45", end_color="176B45", fill_type="solid")
+    for col_num in range(1, len(headers) + 1):
+        cell = ws.cell(row=1, column=col_num)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+
+    sample_kelas = Kelas.objects.filter(status=True).values_list('nama_kelas', flat=True).first() or '7A'
+    sample_kamar = Kamar.objects.filter(status=True).values_list('nama_kamar', flat=True).first() or 'Al-Farabi 1'
+    sample_ta = (
+        TahunAjaran.objects.filter(is_active=True).values_list('nama', flat=True).first()
+        or TahunAjaran.objects.values_list('nama', flat=True).first()
+        or '2025/2026'
+    )
+
+    ws.append([
+        "CONTOH-2026001", "Ahmad Fauzan", "L", "Brebes",
+        "2010-05-14", "Jl. Pesantren No. 10 Brebes", "081234567890", "2025-07-15",
+        sample_kelas, sample_kamar, sample_ta, "AKTIF",
+    ])
+
+    for col in ws.columns:
+        max_len = max(len(str(cell.value or '')) for cell in col)
+        ws.column_dimensions[col[0].column_letter].width = max(max_len + 4, 15)
+
+    guide = wb.create_sheet(title="Petunjuk Pengisian")
+    guide.append(["Kolom", "Wajib?", "Keterangan & Format"])
+    for col_num in range(1, 4):
+        c = guide.cell(row=1, column=col_num)
+        c.font = header_font
+        c.fill = header_fill
+
+    notes = [
+        ["NIS", "Ya", "Nomor Induk Santri unik (dipakai juga sebagai username login santri)."],
+        ["Nama Lengkap", "Ya", "Nama lengkap santri."],
+        ["Jenis Kelamin", "Ya", "Isi L (Laki-laki) atau P (Perempuan)."],
+        ["Tempat Lahir", "Ya", "Kota/kabupaten kelahiran (default '-' jika kosong)."],
+        ["Tanggal Lahir", "Ya", "Format YYYY-MM-DD (contoh: 2010-05-14) atau DD/MM/YYYY."],
+        ["Alamat", "Ya", "Alamat asal lengkap santri."],
+        ["No HP", "Tidak", "Nomor WhatsApp/telepon santri atau wali."],
+        ["Tanggal Masuk", "Tidak", "Format YYYY-MM-DD (otomatis hari ini jika kosong)."],
+        ["Kelas", "Tidak", "Sesuaikan dengan nama kelas yang terdaftar pada sistem."],
+        ["Kamar", "Tidak", "Sesuaikan dengan nama kamar yang terdaftar pada sistem."],
+        ["Tahun Ajaran", "Tidak", "Contoh: 2025/2026 (mengikuti Tahun Ajaran aktif jika kosong)."],
+        ["Status", "Tidak", "AKTIF (default), LULUS, MUTASI, atau NONAKTIF."],
+        ["Akun Login", "Otomatis", "Username = NIS, kata sandi awal = santri123 (wajib ubah saat login)."],
+    ]
+    for item in notes:
+        guide.append(item)
+
+    guide.append([])
+    guide.append(["Daftar Kelas Aktif", ", ".join(Kelas.objects.filter(status=True).values_list('nama_kelas', flat=True)) or "-"])
+    guide.append(["Daftar Kamar Aktif", ", ".join(Kamar.objects.filter(status=True).values_list('nama_kamar', flat=True)) or "-"])
+    guide.append(["Daftar Tahun Ajaran", ", ".join(TahunAjaran.objects.values_list('nama', flat=True)) or "-"])
+
+    for col in guide.columns:
+        max_len = max(len(str(cell.value or '')) for cell in col)
+        guide.column_dimensions[col[0].column_letter].width = min(max(max_len + 4, 18), 70)
+
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response['Content-Disposition'] = 'attachment; filename="template_import_santri_sijihad.xlsx"'
+    wb.save(response)
+    return response
+
+
+@admin_required
+def santri_import_excel(request):
+    import_result = None
+
+    if request.method == 'POST':
+        excel_file = request.FILES.get('excel_file')
+        update_existing = request.POST.get('update_existing') == '1'
+
+        if not excel_file:
+            messages.error(request, "Pilih file Microsoft Excel (.xlsx) terlebih dahulu.")
+            return redirect('santri_import_excel')
+
+        if not excel_file.name.lower().endswith('.xlsx'):
+            messages.error(request, "Format file harus .xlsx (Microsoft Excel Workbook).")
+            return redirect('santri_import_excel')
+
+        if excel_file.size > 5 * 1024 * 1024:
+            messages.error(request, "Ukuran file Excel maksimal 5 MB.")
+            return redirect('santri_import_excel')
+
+        try:
+            wb = openpyxl.load_workbook(excel_file, data_only=True)
+            ws = wb['Template Import Santri'] if 'Template Import Santri' in wb.sheetnames else wb.active
+        except Exception:
+            messages.error(request, "File Excel tidak dapat dibaca. Pastikan file valid menggunakan template .xlsx.")
+            return redirect('santri_import_excel')
+
+        rows_iter = ws.iter_rows(values_only=True)
+        try:
+            raw_headers = next(rows_iter)
+        except StopIteration:
+            messages.error(request, "Lembar kerja Excel kosong.")
+            return redirect('santri_import_excel')
+
+        header_aliases = {
+            'nis': 'nis',
+            'nomorinduksantri': 'nis',
+            'nomorinduksantrinis': 'nis',
+            'namalengkap': 'nama_lengkap',
+            'nama': 'nama_lengkap',
+            'namasantri': 'nama_lengkap',
+            'jeniskelamin': 'jenis_kelamin',
+            'jk': 'jenis_kelamin',
+            'gender': 'jenis_kelamin',
+            'tempatlahir': 'tempat_lahir',
+            'tmplahir': 'tempat_lahir',
+            'tanggallahir': 'tanggal_lahir',
+            'tgllahir': 'tanggal_lahir',
+            'alamat': 'alamat',
+            'alamatlengkap': 'alamat',
+            'nohp': 'nomor_telepon',
+            'nomortelepon': 'nomor_telepon',
+            'telepon': 'nomor_telepon',
+            'whatsapp': 'nomor_telepon',
+            'hp': 'nomor_telepon',
+            'tanggalmasuk': 'tanggal_masuk',
+            'tglmasuk': 'tanggal_masuk',
+            'kelas': 'kelas',
+            'namakelas': 'kelas',
+            'kamar': 'kamar',
+            'kamarasrama': 'kamar',
+            'namakamar': 'kamar',
+            'tahunajaran': 'tahun_ajaran',
+            'tahunmasuk': 'tahun_ajaran',
+            'status': 'status',
+        }
+
+        col_map = {}
+        for idx, header_val in enumerate(raw_headers):
+            key = _normalize_excel_header(header_val)
+            canonical = header_aliases.get(key)
+            if canonical and canonical not in col_map:
+                col_map[canonical] = idx
+
+        if 'nis' not in col_map or 'nama_lengkap' not in col_map:
+            messages.error(
+                request,
+                "Header wajib ('NIS' dan 'Nama Lengkap') tidak ditemukan pada baris pertama Excel. Gunakan template resmi yang tersedia.",
+            )
+            return redirect('santri_import_excel')
+
+        kelas_lookup = {k.nama_kelas.strip().lower(): k for k in Kelas.objects.all()}
+        kamar_lookup = {km.nama_kamar.strip().lower(): km for km in Kamar.objects.all()}
+        ta_lookup = {ta.nama.strip().lower(): ta for ta in TahunAjaran.objects.all()}
+        default_ta = TahunAjaran.objects.filter(is_active=True).first()
+
+        imported_count = 0
+        updated_count = 0
+        skipped_count = 0
+        row_errors = []
+
+        def _cell(row_vals, field_name):
+            idx = col_map.get(field_name)
+            if idx is None or idx >= len(row_vals):
+                return ''
+            return row_vals[idx]
+
+        for row_num, row_vals in enumerate(rows_iter, start=2):
+            if not row_vals or all(v is None or str(v).strip() == '' for v in row_vals):
+                continue
+
+            nis = str(_cell(row_vals, 'nis') or '').strip()
+            if nis.endswith('.0') and nis[:-2].isdigit():
+                nis = nis[:-2]
+            if nis.upper() == 'CONTOH-2026001':
+                skipped_count += 1
+                continue
+
+            nama_lengkap = str(_cell(row_vals, 'nama_lengkap') or '').strip()
+            if not nis or not nama_lengkap:
+                row_errors.append((row_num, nis or '-', "NIS dan Nama Lengkap wajib diisi."))
+                continue
+
+            gender = _parse_gender(_cell(row_vals, 'jenis_kelamin'))
+            if not gender:
+                row_errors.append((row_num, nis, "Jenis Kelamin harus diisi 'L' atau 'P'."))
+                continue
+
+            tanggal_lahir = _parse_excel_date(_cell(row_vals, 'tanggal_lahir'))
+            if not tanggal_lahir:
+                row_errors.append((row_num, nis, "Tanggal Lahir tidak valid (gunakan YYYY-MM-DD atau DD/MM/YYYY)."))
+                continue
+
+            tempat_lahir = str(_cell(row_vals, 'tempat_lahir') or '-').strip() or '-'
+            alamat = str(_cell(row_vals, 'alamat') or '-').strip() or '-'
+            nomor_telepon = str(_cell(row_vals, 'nomor_telepon') or '').strip()
+            if nomor_telepon == '-':
+                nomor_telepon = ''
+            tanggal_masuk = _parse_excel_date(_cell(row_vals, 'tanggal_masuk')) or timezone.localdate()
+
+            kelas_name = str(_cell(row_vals, 'kelas') or '').strip()
+            kamar_name = str(_cell(row_vals, 'kamar') or '').strip()
+            ta_name = str(_cell(row_vals, 'tahun_ajaran') or '').strip()
+
+            kelas_obj = kelas_lookup.get(kelas_name.lower()) if kelas_name and kelas_name != '-' else None
+            kamar_obj = kamar_lookup.get(kamar_name.lower()) if kamar_name and kamar_name != '-' else None
+            ta_obj = ta_lookup.get(ta_name.lower()) if ta_name and ta_name != '-' else default_ta
+            status_val = _parse_status_santri(_cell(row_vals, 'status'))
+
+            try:
+                with transaction.atomic():
+                    existing = Santri.objects.filter(nis=nis).select_related('user').first()
+                    if existing:
+                        if not update_existing:
+                            skipped_count += 1
+                            row_errors.append((row_num, nis, "NIS sudah terdaftar (dilewati)."))
+                            continue
+
+                        existing.nama_lengkap = nama_lengkap
+                        existing.jenis_kelamin = gender
+                        existing.tempat_lahir = tempat_lahir
+                        existing.tanggal_lahir = tanggal_lahir
+                        existing.alamat = alamat
+                        existing.nomor_telepon = nomor_telepon
+                        existing.tanggal_masuk = tanggal_masuk
+                        existing.kelas = kelas_obj
+                        existing.kamar = kamar_obj
+                        existing.tahun_ajaran = ta_obj
+                        existing.status = status_val
+                        existing.save()
+
+                        if existing.user:
+                            existing.user.first_name = nama_lengkap
+                            existing.user.phone_number = nomor_telepon
+                            existing.user.is_active = (status_val == 'AKTIF')
+                            existing.user.save(update_fields=['first_name', 'phone_number', 'is_active'])
+
+                        updated_count += 1
+                        continue
+
+                    user_obj = User.objects.filter(username=nis).first()
+                    if not user_obj:
+                        user_obj = User.objects.create_user(
+                            username=nis,
+                            password='santri123',
+                            role='SANTRI',
+                            first_name=nama_lengkap,
+                            phone_number=nomor_telepon,
+                            must_change_password=True,
+                        )
+                    elif hasattr(user_obj, 'santri_profile'):
+                        skipped_count += 1
+                        row_errors.append((row_num, nis, "Username akun sudah terhubung ke data santri lain."))
+                        continue
+
+                    santri = Santri.objects.create(
+                        user=user_obj,
+                        nis=nis,
+                        nama_lengkap=nama_lengkap,
+                        tempat_lahir=tempat_lahir,
+                        tanggal_lahir=tanggal_lahir,
+                        jenis_kelamin=gender,
+                        alamat=alamat,
+                        nomor_telepon=nomor_telepon,
+                        tanggal_masuk=tanggal_masuk,
+                        kelas=kelas_obj,
+                        kamar=kamar_obj,
+                        tahun_ajaran=ta_obj,
+                        status=status_val,
+                    )
+                    if kelas_obj and ta_obj:
+                        RiwayatKelas.objects.create(
+                            santri=santri, kelas=kelas_obj, tahun_ajaran=ta_obj, keterangan="Import Excel"
+                        )
+                    if kamar_obj:
+                        RiwayatKamar.objects.create(
+                            santri=santri, kamar=kamar_obj, keterangan="Import Excel"
+                        )
+                    imported_count += 1
+            except Exception as exc:
+                row_errors.append((row_num, nis, f"Gagal menyimpan baris: {exc}"))
+
+        log_audit(
+            request.user,
+            'IMPORT_EXCEL',
+            'Santri',
+            None,
+            f"Impor Excel santri: {imported_count} ditambahkan, {updated_count} diperbarui, {skipped_count} dilewati, {len(row_errors)} catatan",
+            request,
+        )
+
+        if imported_count or updated_count:
+            messages.success(
+                request,
+                f"Impor selesai: {imported_count} santri baru ditambahkan, {updated_count} diperbarui, {skipped_count} dilewati.",
+            )
+        else:
+            messages.warning(
+                request,
+                f"Tidak ada data baru ditambahkan ({skipped_count} dilewati, {len(row_errors)} catatan).",
+            )
+
+        import_result = {
+            'imported': imported_count,
+            'updated': updated_count,
+            'skipped': skipped_count,
+            'errors': row_errors,
+        }
+
+    return render(request, 'santri/santri_import.html', {
+        'import_result': import_result,
+        'daftar_kelas': Kelas.objects.filter(status=True),
+        'daftar_kamar': Kamar.objects.filter(status=True),
+    })

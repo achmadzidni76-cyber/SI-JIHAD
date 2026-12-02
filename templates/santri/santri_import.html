@@ -1,0 +1,143 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Impor Data Santri (Excel) - {{ SYSTEM_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'santri_list' %}">Data Santri</a></li>
+<li class="breadcrumb-item active" aria-current="page">Impor Excel</li>
+{% endblock %}
+
+{% block page_title %}Impor Data Santri dari Microsoft Excel{% endblock %}
+
+{% block action_button %}
+<div class="d-flex flex-wrap gap-2 w-100 justify-content-md-end">
+  <a href="{% url 'santri_import_template' %}" class="btn btn-outline-success flex-fill flex-md-grow-0">
+    <i class="bi bi-download me-1"></i> Unduh Template Excel (.xlsx)
+  </a>
+  <a href="{% url 'santri_list' %}" class="btn btn-light border flex-fill flex-md-grow-0">
+    <i class="bi bi-arrow-left me-1"></i> Kembali ke Data Santri
+  </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4 align-items-start">
+  <!-- Upload Form -->
+  <div class="col-12 col-lg-7">
+    <div class="card-sijihad p-3 p-sm-4">
+      <h5 class="fw-bold text-dark-green mb-2">
+        <i class="bi bi-file-earmark-spreadsheet-fill text-primary-green me-2"></i>Unggah File Excel (.xlsx)
+      </h5>
+      <p class="small text-muted mb-4">
+        Tambahkan banyak data santri sekaligus tanpa input manual satu per satu. Setiap santri yang diimpor otomatis dibuatkan akun login (<code>username = NIS</code>, sandi awal <code>santri123</code>) serta kode QR unik.
+      </p>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="p-3 p-sm-4 rounded-3 border bg-light mb-3">
+          <label for="excelFileInput" class="form-label small fw-bold text-dark-green">Pilih File Microsoft Excel (.xlsx)</label>
+          <input type="file" id="excelFileInput" name="excel_file" class="form-control" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          <div class="small text-muted mt-2">
+            Format didukung: <strong>.xlsx</strong> (maksimal 5 MB). Gunakan template resmi untuk memastikan nama kolom sesuai.
+          </div>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" role="switch" id="updateExistingSwitch" name="update_existing" value="1">
+          <label class="form-check-label small fw-medium" for="updateExistingSwitch">
+            Perbarui data santri jika NIS sudah terdaftar di sistem (jika tidak dicentang, NIS ganda akan dilewati aman).
+          </label>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <button type="submit" class="btn btn-sijihad-primary px-4">
+            <i class="bi bi-cloud-upload me-1"></i> Mulai Impor Data Santri
+          </button>
+          <a href="{% url 'santri_import_template' %}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-excel me-1"></i> Unduh Template (.xlsx)
+          </a>
+        </div>
+      </form>
+    </div>
+
+    {% if import_result %}
+    <div class="card-sijihad p-3 p-sm-4 mt-4">
+      <h6 class="fw-bold text-dark-green mb-3">Hasil Proses Impor</h6>
+      <div class="row g-2 text-center mb-3">
+        <div class="col-4">
+          <div class="p-2 rounded bg-light-green border border-success border-opacity-25">
+            <div class="fw-bold fs-4 text-primary-green">{{ import_result.imported }}</div>
+            <div class="small text-muted">Ditambahkan</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded bg-info bg-opacity-10 border border-info border-opacity-25">
+            <div class="fw-bold fs-4 text-info">{{ import_result.updated }}</div>
+            <div class="small text-muted">Diperbarui</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded bg-light border">
+            <div class="fw-bold fs-4 text-secondary">{{ import_result.skipped }}</div>
+            <div class="small text-muted">Dilewati</div>
+          </div>
+        </div>
+      </div>
+
+      {% if import_result.errors %}
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle small">
+          <thead class="table-light">
+            <tr>
+              <th>Baris</th>
+              <th>NIS</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row_num, nis_val, err_msg in import_result.errors %}
+            <tr>
+              <td>Baris {{ row_num }}</td>
+              <td><code>{{ nis_val }}</code></td>
+              <td class="text-danger">{{ err_msg }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Column Guide -->
+  <div class="col-12 col-lg-5">
+    <div class="card-sijihad p-3 p-sm-4">
+      <h6 class="fw-bold text-dark-green mb-3">
+        <i class="bi bi-info-circle-fill text-gold me-2"></i>Panduan Format Kolom Excel
+      </h6>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item px-0">
+          <strong>Kolom Wajib:</strong> <code>NIS</code>, <code>Nama Lengkap</code>, <code>Jenis Kelamin</code> (<code>L</code> / <code>P</code>), <code>Tanggal Lahir</code> (<code>YYYY-MM-DD</code> atau <code>DD/MM/YYYY</code>).
+        </li>
+        <li class="list-group-item px-0">
+          <strong>Kolom Tambahan:</strong> <code>Tempat Lahir</code>, <code>Alamat</code>, <code>No HP</code>, <code>Tanggal Masuk</code>, <code>Kelas</code>, <code>Kamar</code>, <code>Tahun Ajaran</code>, <code>Status</code> (<code>AKTIF</code> / <code>LULUS</code> / <code>MUTASI</code> / <code>NONAKTIF</code>).
+        </li>
+        <li class="list-group-item px-0">
+          <strong>Kelas Aktif di Sistem:</strong><br>
+          <span class="text-muted">
+            {% for k in daftar_kelas %}<span class="badge bg-light text-dark border me-1 mt-1">{{ k.nama_kelas }}</span>{% empty %}Belum ada data kelas{% endfor %}
+          </span>
+        </li>
+        <li class="list-group-item px-0">
+          <strong>Kamar Aktif di Sistem:</strong><br>
+          <span class="text-muted">
+            {% for km in daftar_kamar %}<span class="badge bg-light text-dark border me-1 mt-1">{{ km.nama_kamar }}</span>{% empty %}Belum ada data kamar{% endfor %}
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

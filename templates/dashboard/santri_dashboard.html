@@ -8,30 +8,57 @@
 
 {% block dashboard_content %}
 {% if santri %}
-<div class="row g-4 mb-4">
-  <!-- Profile Card -->
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm text-center" style="border-radius:16px;">
-      <div class="card-body py-4">
-        {% if santri.foto or santri.user.avatar %}
-        <img src="{% if santri.foto %}{{ santri.foto.url }}{% else %}{{ santri.user.avatar.url }}{% endif %}" alt="{{ santri.nama_lengkap }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:3px solid #176B45;" onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }">
-        <div class="d-none rounded-circle align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;background:#EAF3ED;border:3px solid #176B45;">
-          <i class="bi bi-person-fill" style="font-size:2.5rem;color:#176B45;"></i>
+<div class="row g-4 mb-4 align-items-stretch">
+  <!-- Digital Santri Profile Card -->
+  <div class="col-12 col-md-5 col-lg-4">
+    <div class="santri-id-card text-center h-100 d-flex flex-column">
+      <div class="santri-id-banner">
+        <div class="d-flex align-items-center justify-content-between gap-2 position-relative" style="z-index: 1;">
+          <div class="d-flex align-items-center gap-2 text-start min-w-0">
+            <img src="/static/img/logo.png" alt="Logo" class="bg-white rounded-2 p-1 flex-shrink-0" style="width: 28px; height: 28px; object-fit: contain;">
+            <div class="min-w-0">
+              <div class="fw-bold text-uppercase text-truncate" style="font-size: 0.68rem; letter-spacing: 0.06em;">Kartu Santri</div>
+              <div class="text-white-50 text-truncate" style="font-size: 0.62rem;">{{ PESANTREN_NAME }}</div>
+            </div>
+          </div>
+          <span class="badge bg-gold flex-shrink-0">{{ santri.get_status_display }}</span>
         </div>
-        {% else %}
-        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;background:#EAF3ED;border:3px solid #176B45;">
-          <i class="bi bi-person-fill" style="font-size:2.5rem;color:#176B45;"></i>
+      </div>
+
+      <div class="p-3 p-sm-4 pt-0 flex-grow-1 d-flex flex-column">
+        <div class="santri-id-photo-wrap mb-2">
+          {% if santri.foto or santri.user.avatar %}
+          <img src="{% if santri.foto %}{{ santri.foto.url }}{% else %}{{ santri.user.avatar.url }}{% endif %}" alt="{{ santri.nama_lengkap }}" class="santri-id-photo" style="width: 88px; height: 96px;" onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }">
+          <div class="d-none bg-gradient-sijihad text-white santri-id-photo-fallback align-items-center justify-content-center mx-auto" style="width: 88px; height: 96px; font-size: 2rem;">
+            {{ santri.nama_lengkap|make_list|first|upper }}
+          </div>
+          {% else %}
+          <div class="bg-gradient-sijihad text-white santri-id-photo-fallback d-flex align-items-center justify-content-center mx-auto" style="width: 88px; height: 96px; font-size: 2rem;">
+            {{ santri.nama_lengkap|make_list|first|upper }}
+          </div>
+          {% endif %}
         </div>
-        {% endif %}
-        <h5 class="fw-bold mb-1" style="color:#123B2A;">{{ santri.nama_lengkap }}</h5>
-        <div class="badge mb-2" style="background:#EAF3ED;color:#176B45;">NIS: {{ santri.nis }}</div>
-        <div class="text-muted small">{{ santri.kelas.nama_kelas|default:"Belum ada kelas" }}</div>
-        <div class="text-muted small">Kamar: {{ santri.kamar.nama_kamar|default:"-" }}</div>
+
+        <h5 class="fw-bold mb-1 text-dark-green text-break">{{ santri.nama_lengkap }}</h5>
+        <div class="mb-3">
+          <span class="badge bg-light-green text-primary-green border border-success border-opacity-25 font-monospace">NIS: {{ santri.nis }}</span>
+        </div>
+
+        <div class="santri-id-meta-grid mt-auto">
+          <div class="santri-id-meta-item">
+            <div class="text-muted" style="font-size: 0.65rem;">Kelas</div>
+            <div class="fw-semibold text-dark text-truncate" style="font-size: 0.78rem;">{{ santri.kelas.nama_kelas|default:"-" }}</div>
+          </div>
+          <div class="santri-id-meta-item">
+            <div class="text-muted" style="font-size: 0.65rem;">Kamar</div>
+            <div class="fw-semibold text-dark text-truncate" style="font-size: 0.78rem;">{{ santri.kamar.nama_kamar|default:"-" }}</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
   <!-- Stats -->
-  <div class="col-md-8">
+  <div class="col-12 col-md-7 col-lg-8">
     <div class="row g-3 h-100">
       <div class="col-6">
         <div class="card border-0 shadow-sm text-center h-100" style="border-radius:14px;border-top:4px solid #176B45 !important;">
@@ -110,12 +137,15 @@
         {% else %}
         <p class="text-muted small mb-3">Tidak ada sesi presensi aktif saat ini.</p>
         {% endif %}
-        <div class="p-3 rounded" style="background:#EAF3ED;">
-          <div class="small text-muted mb-2">QR Token Santri Saya</div>
+        <div class="santri-id-qr-box">
+          <div class="small text-dark-green fw-bold mb-2">QR Kartu Presensi Santri Saya</div>
           {% if santri.qr_code_token %}
-          <img src="{% url 'generate_qr_image' santri.qr_code_token %}" class="rounded border bg-white p-1" style="width:120px;height:120px;object-fit:contain;" alt="QR Code Santri">
+          <div class="santri-id-qr-frame">
+            <img src="{% url 'generate_qr_image' santri.qr_code_token %}" class="img-fluid" style="width:132px;height:132px;object-fit:contain;" alt="QR Code Santri">
+          </div>
+          <div class="mt-2 small text-muted" style="font-size:0.7rem;">Tunjukkan ke petugas jika dipindai kamera</div>
+          <div class="mt-1 small text-muted font-monospace" style="font-size:0.65rem;">{{ santri.qr_code_token|truncatechars:22 }}</div>
           {% endif %}
-          <div class="mt-2 small text-muted" style="font-size:0.65rem;">{{ santri.qr_code_token|truncatechars:20 }}</div>
         </div>
       </div>
     </div>
