@@ -26,7 +26,7 @@
   <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
   
   <!-- Custom SI JIHAD Stylesheet -->
-  <link rel="stylesheet" href="/static/css/style.css?v=3.4">
+  <link rel="stylesheet" href="/static/css/style.css?v=3.5">
 
   {% block extra_css %}{% endblock %}
 </head>
@@ -34,7 +34,7 @@
 
   <!-- Toast / Flash Messages Container -->
   {% if messages %}
-  <div class="position-fixed top-0 end-0 p-3" style="z-index: 1080; max-width: 420px;">
+  <div class="position-fixed top-0 end-0 p-3 sijihad-toast-container" style="z-index: 1080; max-width: 420px;">
     {% for message in messages %}
     <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-md card-sijihad d-flex align-items-center mb-2" role="alert">
       <div class="me-2 fs-5">

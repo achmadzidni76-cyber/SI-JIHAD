@@ -8,12 +8,12 @@
 
 {% block dashboard_content %}
 <!-- Welcome Banner -->
-<div class="alert border-0 mb-4" style="background: linear-gradient(135deg, #123B2A 0%, #176B45 100%); color: white; border-radius: 16px;">
-  <div class="d-flex align-items-center">
-    <div class="me-3"><i class="bi bi-grid-1x2-fill" style="font-size:2.5rem;color:#D6AE55;"></i></div>
-    <div>
-      <h5 class="mb-1 fw-bold text-white">Selamat datang, {{ request.user.get_full_name|default:request.user.username }}!</h5>
-      <p class="mb-0 opacity-75">Kelola seluruh aktivitas pesantren dari sini.</p>
+<div class="alert border-0 mb-3 mb-sm-4 p-3 p-sm-4" style="background: linear-gradient(135deg, #123B2A 0%, #176B45 100%); color: white; border-radius: 16px;">
+  <div class="d-flex align-items-center gap-3">
+    <div class="flex-shrink-0"><i class="bi bi-grid-1x2-fill" style="font-size:2.1rem;color:#D6AE55;"></i></div>
+    <div class="min-w-0">
+      <h5 class="mb-1 fw-bold text-white text-break">Selamat datang, {{ request.user.get_full_name|default:request.user.username }}!</h5>
+      <p class="mb-0 small opacity-75">Kelola seluruh aktivitas pesantren dari sini.</p>
     </div>
   </div>
 </div>
@@ -119,22 +119,22 @@
 </div>
 
 <!-- Charts Row -->
-<div class="row g-4 mb-4">
-  <div class="col-lg-8">
+<div class="row g-3 g-lg-4 mb-4">
+  <div class="col-12 col-lg-8">
     <div class="card border-0 shadow-sm" style="border-radius:16px;">
-      <div class="card-header bg-white border-0 pt-4 px-4">
+      <div class="card-header bg-white border-0 pt-3 pt-sm-4 px-3 px-sm-4">
         <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-bar-chart-fill me-2" style="color:#176B45;"></i>Statistik Kehadiran 7 Hari Terakhir</h6>
       </div>
-      <div class="card-body px-4 pb-4"><canvas id="weeklyChart" height="120"></canvas></div>
+      <div class="card-body px-3 px-sm-4 pb-3 pb-sm-4"><div class="chart-wrap-weekly"><canvas id="weeklyChart" height="120"></canvas></div></div>
     </div>
   </div>
-  <div class="col-lg-4">
+  <div class="col-12 col-lg-4">
     <div class="card border-0 shadow-sm" style="border-radius:16px;">
-      <div class="card-header bg-white border-0 pt-4 px-4">
+      <div class="card-header bg-white border-0 pt-3 pt-sm-4 px-3 px-sm-4">
         <h6 class="fw-bold mb-0" style="color:#123B2A;"><i class="bi bi-pie-chart-fill me-2" style="color:#D6AE55;"></i>Distribusi Hari Ini</h6>
       </div>
-      <div class="card-body px-4 pb-4">
-        <canvas id="doughnutChart" height="200"></canvas>
+      <div class="card-body px-3 px-sm-4 pb-3 pb-sm-4">
+        <div class="chart-wrap-doughnut"><canvas id="doughnutChart" height="200"></canvas></div>
       </div>
     </div>
   </div>
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
           { label: 'Alfa', data: {{ data_alfa_mingguan_json|safe }}, backgroundColor: '#dc3545', borderRadius: 6 }
         ]
       },
-      options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      options: { responsive: true, maintainAspectRatio: window.innerWidth >= 768, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
     });
   }
 
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function() {
         labels: ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alfa'],
         datasets: [{ data: {{ doughnut_data_json|safe }}, backgroundColor: ['#176B45', '#D6AE55', '#0dcaf0', '#ffc107', '#dc3545'], borderWidth: 0, hoverOffset: 8 }]
       },
-      options: { responsive: true, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+      options: { responsive: true, maintainAspectRatio: window.innerWidth >= 768, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
     });
   }
 });

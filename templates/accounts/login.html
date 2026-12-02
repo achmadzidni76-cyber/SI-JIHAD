@@ -5,24 +5,24 @@
 {% block body_class %}bg-light{% endblock %}
 
 {% block content %}
-<div class="min-vh-100 d-flex flex-column justify-content-center py-5">
+<div class="min-vh-100 d-flex flex-column justify-content-center py-3 py-md-5 px-2 px-sm-0">
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-md-8 col-lg-5 col-xl-4">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
         <!-- Brand Header -->
-        <div class="text-center mb-4">
+        <div class="text-center mb-3 mb-md-4">
           <a href="{% url 'landing_home' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
-            <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 52px; height: 52px; object-fit: contain;">
+            <img src="/static/img/logo.png" alt="Logo Al-Hikmah 2 Brebes" style="width: 48px; height: 48px; object-fit: contain;">
             <div class="text-start">
               <h3 class="fw-bold text-dark-green m-0 leading-tight">{{ SYSTEM_NAME }}</h3>
               <span class="text-muted small fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.05em;">AL-HIKMAH 2 BREBES</span>
             </div>
           </a>
-          <p class="text-muted small mt-2">Sistem Informasi Jejak Kehadiran & Administrasi Digital</p>
+          <p class="text-muted small mt-2 mb-0">Sistem Informasi Jejak Kehadiran & Administrasi Digital</p>
         </div>
 
         <!-- Login Card -->
-        <div class="card-sijihad p-4 p-md-5 bg-white shadow-md border-0 position-relative">
+        <div class="card-sijihad p-3 p-sm-4 p-md-5 bg-white shadow-md border-0 position-relative">
           <div class="mb-4 text-center">
             <h4 class="fw-bold text-dark-green mb-1">Masuk Akun</h4>
             <p class="text-muted small">Pilih atau gunakan akun terdaftar sesuai peran Anda.</p>

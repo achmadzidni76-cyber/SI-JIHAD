@@ -7,12 +7,12 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="alert border-0 mb-4" style="background:linear-gradient(135deg,#123B2A,#176B45);color:white;border-radius:16px;">
-  <div class="d-flex align-items-center">
-    <div class="me-3"><i class="bi bi-person-badge-fill" style="font-size:2.5rem;color:#D6AE55;"></i></div>
-    <div>
-      <h5 class="mb-1 fw-bold text-white">Assalamu'alaikum, {{ request.user.get_full_name|default:request.user.username }}!</h5>
-      <p class="mb-0 opacity-75">{% if pengurus %}{{ pengurus.jabatan }} &bull; {{ pengurus.get_tipe_pengurus_display }}{% endif %}</p>
+<div class="alert border-0 mb-3 mb-sm-4 p-3 p-sm-4" style="background:linear-gradient(135deg,#123B2A,#176B45);color:white;border-radius:16px;">
+  <div class="d-flex align-items-center gap-3">
+    <div class="flex-shrink-0"><i class="bi bi-person-badge-fill" style="font-size:2.1rem;color:#D6AE55;"></i></div>
+    <div class="min-w-0">
+      <h5 class="mb-1 fw-bold text-white text-break">Assalamu'alaikum, {{ request.user.get_full_name|default:request.user.username }}!</h5>
+      <p class="mb-0 small opacity-75">{% if pengurus %}{{ pengurus.jabatan }} &bull; {{ pengurus.get_tipe_pengurus_display }}{% endif %}</p>
     </div>
   </div>
 </div>

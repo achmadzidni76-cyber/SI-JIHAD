@@ -820,15 +820,77 @@ a:hover {
   }
 
   .hero-section {
-    padding: 98px 0 48px 0;
+    padding: 88px 0 40px 0;
+  }
+
+  .hero-lead {
+    font-size: 0.96rem !important;
+    line-height: 1.65;
   }
 
   .public-header-offset {
-    padding-top: 94px !important;
+    padding-top: 84px !important;
   }
 
   .feature-box {
-    padding: 22px 18px;
+    padding: 20px 16px;
+  }
+
+  .feature-icon-wrapper {
+    width: 46px;
+    height: 46px;
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+  }
+
+  /* Prevent iOS Safari input auto-zoom & enlarge touch targets */
+  .form-control,
+  .form-select {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+
+  textarea.form-control {
+    min-height: 92px;
+  }
+
+  .input-group > .form-control,
+  .input-group > .form-select,
+  .input-group > .input-group-text,
+  .input-group > .btn {
+    min-height: 44px;
+  }
+
+  /* Horizontal swipeable tabs on small screens */
+  .nav-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .nav-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-pills .nav-link {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    padding: 0.45rem 0.85rem;
+  }
+
+  .chart-wrap-weekly {
+    height: 220px;
+    position: relative;
+  }
+
+  .chart-wrap-doughnut {
+    height: 220px;
+    position: relative;
   }
 
   .fc .fc-header-toolbar {
@@ -857,26 +919,81 @@ a:hover {
     padding-right: 10px !important;
   }
 
+  .navbar-landing .navbar-brand img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
   .dashboard-header {
-    padding: 10px 12px;
+    height: 60px;
+    min-height: 60px;
+    padding: 8px 12px;
     gap: 8px;
   }
 
+  .dashboard-main {
+    padding-top: 60px;
+  }
+
+  #liveClockWIB {
+    padding: 0.32rem 0.55rem !important;
+    font-size: 0.72rem !important;
+  }
+
+  .sijihad-toast-container {
+    top: 64px !important;
+    left: 8px !important;
+    right: 8px !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
   .dashboard-content {
-    padding: 14px 12px 28px 12px;
+    padding: 14px 12px 26px 12px;
+  }
+
+  .card-sijihad,
+  .card,
+  .card-stat {
+    border-radius: 14px;
   }
 
   .card-sijihad.p-4,
-  .card.p-4 {
+  .card-sijihad.p-5,
+  .card.p-4,
+  .card.p-5 {
     padding: 1rem !important;
+  }
+
+  .card-header.px-4 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    padding-top: 1rem !important;
+  }
+
+  .card-body.px-4 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .card-stat .card-body {
+    padding: 0.8rem 0.65rem;
+  }
+
+  .card-stat .fs-3 {
+    font-size: 1.35rem !important;
   }
 
   .table-sijihad thead th,
   .table thead th,
   .table-sijihad tbody td,
   .table tbody td {
-    padding: 10px 10px;
-    font-size: 0.8125rem;
+    padding: 9px 10px;
+    font-size: 0.8rem;
+  }
+
+  .modal-dialog {
+    margin: 0.75rem;
   }
 
   .dashboard-actions {
@@ -887,20 +1004,37 @@ a:hover {
   .dashboard-actions>a.btn {
     flex: 1 1 auto;
   }
+
+  .hero-quick-stats .fs-3 {
+    font-size: 1.25rem !important;
+  }
+
+  .hero-live-stats .p-2 {
+    padding: 7px 4px !important;
+  }
+
+  .hero-live-stats .fs-5 {
+    font-size: 1rem !important;
+  }
 }
 
 @media (max-width: 400px) {
   .hero-badge {
-    font-size: 0.74rem;
-    padding: 5px 12px;
+    font-size: 0.72rem;
+    padding: 5px 11px;
   }
 
   .card-sijihad .fs-5 {
-    font-size: 0.98rem !important;
+    font-size: 0.96rem !important;
   }
 
   .card-sijihad .small {
     font-size: 0.72rem;
+  }
+
+  .page-link {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.75rem;
   }
 }
 
