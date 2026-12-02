@@ -22,6 +22,7 @@
         <div class="small text-muted mb-2">Token: <code>{{ sesi.qr_token|truncatechars:16 }}</code></div>
         <div class="small text-muted mb-3">Berlaku s.d. {{ sesi.qr_expired_at|time:"H:i:s" }}</div>
         <div class="d-grid gap-2">
+          <a href="{% url 'petugas_scan_santri' %}?sesi={{ sesi.id }}" class="btn btn-sm btn-sijihad-primary"><i class="bi bi-camera-fill me-1"></i>Scan QR Santri (Kamera)</a>
           <a href="{% url 'sesi_presensi_refresh_qr' sesi.id %}" class="btn btn-sm btn-outline-success"><i class="bi bi-arrow-clockwise me-1"></i>Perbarui QR Token</a>
           <form method="post" action="{% url 'sesi_presensi_tutup' sesi.id %}" onsubmit="return confirm('Tutup sesi ini? Santri yang belum presensi akan ditetapkan ALFA.');">
             {% csrf_token %}

@@ -1,0 +1,319 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Scan QR Kartu Santri - {{ SYSTEM_NAME }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'sesi_presensi_list' %}">Sesi Presensi</a></li>
+<li class="breadcrumb-item active">Scan QR Santri (Kamera Petugas)</li>
+{% endblock %}
+{% block page_title %}Scan QR Kartu Santri{% endblock %}
+
+{% block action_button %}
+<div class="d-flex flex-wrap gap-2">
+  {% if sesi %}
+  <a href="{% url 'monitoring_presensi_detail' sesi.id %}" class="btn btn-light border">
+    <i class="bi bi-display me-1"></i>Monitoring Sesi
+  </a>
+  {% endif %}
+  <a href="{% url 'sesi_presensi_list' %}" class="btn btn-outline-success">
+    <i class="bi bi-list-ul me-1"></i>Daftar Sesi
+  </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
+
+{% if sesi %}
+<!-- Session Selector & Live Counters -->
+<div class="card-sijihad p-3 p-sm-4 mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-lg-6">
+      <form method="GET" class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+        <label class="form-label small fw-bold text-dark-green mb-0 text-nowrap">Sesi Aktif:</label>
+        <select name="sesi" class="form-select bg-light" onchange="this.form.submit()">
+          {% for s_opt in sesi_aktif %}
+          <option value="{{ s_opt.id }}" {% if s_opt.id == sesi.id %}selected{% endif %}>
+            {{ s_opt.kegiatan.nama }} ({{ s_opt.kode_sesi }}) - Batas Tepat: {{ s_opt.batas_tepat_waktu|time:"H:i" }} WIB
+          </option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+    <div class="col-lg-6">
+      <div class="row g-2 text-center">
+        <div class="col-4">
+          <div class="p-2 rounded bg-light-green border border-success border-opacity-25">
+            <div id="statHadir" class="fw-bold fs-5 text-primary-green">{{ sesi.total_hadir }}</div>
+            <div class="text-muted" style="font-size: 0.72rem;">Hadir</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded bg-warning bg-opacity-10 border border-warning border-opacity-25">
+            <div id="statTerlambat" class="fw-bold fs-5" style="color: #B7791F;">{{ sesi.total_terlambat }}</div>
+            <div class="text-muted" style="font-size: 0.72rem;">Terlambat</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded bg-light border">
+            <div id="statBelum" class="fw-bold fs-5 text-secondary">{{ sesi.total_belum_presensi }}</div>
+            <div class="text-muted" style="font-size: 0.72rem;">Belum</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Result Feedback Toast -->
+<div id="scanFeedbackBox" class="alert d-none shadow-sm border-0 mb-4" role="alert" style="border-radius: 14px;">
+  <div class="d-flex align-items-center gap-3">
+    <div id="scanFeedbackIcon" class="fs-2 flex-shrink-0"></div>
+    <div class="min-w-0 flex-grow-1">
+      <div id="scanFeedbackTitle" class="fw-bold"></div>
+      <div id="scanFeedbackDetail" class="small"></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Camera Scanner & Manual Fallback -->
+  <div class="col-lg-6">
+    <div class="card-sijihad p-3 p-sm-4 h-100">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h6 class="fw-bold text-dark-green m-0"><i class="bi bi-camera-video-fill me-2 text-primary-green"></i>Kamera Pemindai Kartu QR Santri</h6>
+          <small class="text-muted">Arahkan kamera ke QR unik pada kartu santri. Mode kontinu aktif.</small>
+        </div>
+        <span class="badge bg-light-green text-primary-green"><i class="bi bi-volume-up me-1"></i>Beep Aktif</span>
+      </div>
+
+      <div id="reader" class="mb-3" style="width: 100%;"></div>
+
+      <form method="post" action="{% url 'petugas_submit_scan_santri' %}" id="petugasScanForm" class="pt-3 border-top">
+        {% csrf_token %}
+        <input type="hidden" name="sesi_id" value="{{ sesi.id }}">
+        <label class="form-label small fw-semibold text-dark-green">Atau Input Manual Token QR / NIS Santri</label>
+        <div class="input-group">
+          <input type="text" name="qr_token" id="qrTokenManualInput" class="form-control bg-light" placeholder="Masukkan token QR atau NIS santri..." autocomplete="off">
+          <button type="submit" class="btn btn-sijihad-primary">
+            <i class="bi bi-check-circle me-1"></i>Catat Hadir
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Recent Scan Feed -->
+  <div class="col-lg-6">
+    <div class="card-sijihad p-3 p-sm-4 h-100">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h6 class="fw-bold text-dark-green m-0"><i class="bi bi-clock-history me-2 text-gold"></i>Santri Baru Terpindai</h6>
+        <span class="badge bg-light text-dark border">{{ sesi.kegiatan.nama }}</span>
+      </div>
+
+      <div id="recentScanEmpty" class="text-center text-muted py-5 {% if recent_scans %}d-none{% endif %}">
+        <i class="bi bi-qr-code-scan fs-1 text-primary-green opacity-50"></i>
+        <p class="mt-2 small mb-0">Belum ada santri yang dipindai pada sesi ini.<br>Mulai pindai kartu QR santri dengan kamera di samping.</p>
+      </div>
+
+      <div id="recentScanList" class="d-flex flex-column gap-2" style="max-height: 430px; overflow-y: auto;">
+        {% for p in recent_scans %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 px-3 rounded-3 border bg-light bg-opacity-50">
+          <div class="min-w-0">
+            <div class="fw-bold text-dark small">{{ p.santri.nama_lengkap }}</div>
+            <div class="text-muted" style="font-size: 0.74rem;">
+              NIS: {{ p.santri.nis }} &bull; {{ p.santri.kelas.nama_kelas|default:"-" }} &bull; {{ p.santri.kamar.nama_kamar|default:"-" }}
+            </div>
+          </div>
+          <div class="text-end flex-shrink-0">
+            {% if p.status == 'HADIR' %}
+              <span class="badge bg-success">Hadir</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Terlambat</span>
+            {% endif %}
+            <div class="text-muted mt-1" style="font-size: 0.7rem;">{{ p.waktu_presensi|time:"H:i:s" }} WIB</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const apiUrl = "{% url 'petugas_submit_scan_santri' %}";
+  const form = document.getElementById('petugasScanForm');
+  const manualInput = document.getElementById('qrTokenManualInput');
+  const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+  const sesiId = "{{ sesi.id }}";
+
+  const feedbackBox = document.getElementById('scanFeedbackBox');
+  const feedbackIcon = document.getElementById('scanFeedbackIcon');
+  const feedbackTitle = document.getElementById('scanFeedbackTitle');
+  const feedbackDetail = document.getElementById('scanFeedbackDetail');
+  const recentList = document.getElementById('recentScanList');
+  const recentEmpty = document.getElementById('recentScanEmpty');
+
+  let lastScannedToken = '';
+  let lastScannedTime = 0;
+  let isSubmitting = false;
+
+  function playBeep(isSuccess) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isSuccess ? 880 : 320, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch (e) {}
+  }
+
+  function showFeedback(type, title, detail) {
+    feedbackBox.classList.remove('d-none', 'alert-success', 'alert-warning', 'alert-info', 'alert-danger');
+    feedbackBox.classList.add('alert-' + type);
+
+    const iconEl = document.createElement('i');
+    if (type === 'success') iconEl.className = 'bi bi-check-circle-fill text-success';
+    else if (type === 'warning') iconEl.className = 'bi bi-clock-fill text-warning';
+    else if (type === 'info') iconEl.className = 'bi bi-info-circle-fill text-info';
+    else iconEl.className = 'bi bi-x-circle-fill text-danger';
+
+    feedbackIcon.replaceChildren(iconEl);
+    feedbackTitle.textContent = title;
+    feedbackDetail.textContent = detail;
+  }
+
+  function prependScanRow(data) {
+    if (recentEmpty) recentEmpty.classList.add('d-none');
+    const row = document.createElement('div');
+    row.className = 'd-flex flex-wrap justify-content-between align-items-center gap-2 p-2 px-3 rounded-3 border bg-light-green';
+
+    const left = document.createElement('div');
+    left.className = 'min-w-0';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'fw-bold text-dark small';
+    nameEl.textContent = data.santri.nama;
+    const metaEl = document.createElement('div');
+    metaEl.className = 'text-muted';
+    metaEl.style.fontSize = '0.74rem';
+    metaEl.textContent = 'NIS: ' + data.santri.nis + ' • ' + data.santri.kelas + ' • ' + data.santri.kamar;
+    left.append(nameEl, metaEl);
+
+    const right = document.createElement('div');
+    right.className = 'text-end flex-shrink-0';
+    const badge = document.createElement('span');
+    badge.className = data.status === 'HADIR' ? 'badge bg-success' : 'badge bg-warning text-dark';
+    badge.textContent = data.status === 'HADIR' ? 'Hadir' : 'Terlambat';
+    const timeEl = document.createElement('div');
+    timeEl.className = 'text-muted mt-1';
+    timeEl.style.fontSize = '0.7rem';
+    timeEl.textContent = data.waktu;
+    right.append(badge, timeEl);
+
+    row.append(left, right);
+    recentList.prepend(row);
+  }
+
+  function submitScanToken(token) {
+    const cleanToken = (token || '').trim();
+    if (!cleanToken || isSubmitting) return;
+
+    const nowMs = Date.now();
+    if (cleanToken === lastScannedToken && (nowMs - lastScannedTime) < 3500) {
+      return;
+    }
+
+    isSubmitting = true;
+    lastScannedToken = cleanToken;
+    lastScannedTime = nowMs;
+
+    const body = new URLSearchParams();
+    body.append('sesi_id', sesiId);
+    body.append('qr_token', cleanToken);
+
+    fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    })
+      .then(res => res.json().then(data => ({ status: res.status, data })))
+      .then(({ data }) => {
+        if (!data || !data.ok) {
+          playBeep(false);
+          showFeedback('danger', 'QR Tidak Dikenali', (data && data.message) ? data.message : 'Gagal memproses QR Code.');
+          return;
+        }
+
+        document.getElementById('statHadir').textContent = data.stats.hadir;
+        document.getElementById('statTerlambat').textContent = data.stats.terlambat;
+        document.getElementById('statBelum').textContent = data.stats.belum;
+
+        if (data.already_recorded) {
+          playBeep(true);
+          showFeedback('info', data.santri.nama + ' (Sudah Tercatat)', data.message);
+        } else {
+          playBeep(true);
+          const tone = data.status === 'HADIR' ? 'success' : 'warning';
+          showFeedback(tone, data.santri.nama + ' — ' + data.status_display, 'NIS: ' + data.santri.nis + ' • ' + data.santri.kelas + ' • Tercatat pukul ' + data.waktu);
+          prependScanRow(data);
+        }
+        manualInput.value = '';
+      })
+      .catch(() => {
+        playBeep(false);
+        showFeedback('danger', 'Koneksi Gagal', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+      })
+      .finally(() => {
+        isSubmitting = false;
+      });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitScanToken(manualInput.value);
+  });
+
+  if (typeof Html5QrcodeScanner !== 'undefined') {
+    const scanner = new Html5QrcodeScanner('reader', {
+      fps: 10,
+      qrbox: function (viewfinderWidth, viewfinderHeight) {
+        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+        const size = Math.max(150, Math.min(260, Math.floor(minEdge * 0.72)));
+        return { width: size, height: size };
+      },
+      rememberLastUsedCamera: true,
+    });
+    scanner.render(function (decodedText) {
+      submitScanToken(decodedText);
+    });
+  }
+});
+</script>
+{% else %}
+<div class="card-sijihad p-5 text-center">
+  <i class="bi bi-camera-video-off fs-1 text-muted"></i>
+  <h5 class="fw-bold text-dark-green mt-3">Belum Ada Sesi Presensi yang Dibuka</h5>
+  <p class="text-muted small mb-3">Buka sesi presensi kegiatan terlebih dahulu agar Admin/Pengurus dapat memindai kartu QR santri.</p>
+  <div>
+    <a href="{% url 'sesi_presensi_list' %}" class="btn btn-sijihad-primary">
+      <i class="bi bi-play-circle me-1"></i>Buka Sesi Presensi Sekarang
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

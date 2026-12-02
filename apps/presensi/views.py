@@ -223,6 +223,157 @@ def pengurus_presensi_manual(request):
     })
 
 
+def _record_qr_attendance(sesi, santri, actor_user):
+    """Record QR attendance for a santri in an open session and return (presensi, already_recorded)."""
+    now = timezone.now()
+    presensi, _ = Presensi.objects.get_or_create(sesi=sesi, santri=santri)
+    if presensi.status in ('HADIR', 'TERLAMBAT'):
+        return presensi, True
+
+    old_status = presensi.status
+    status_baru = 'HADIR' if now <= sesi.batas_tepat_waktu else 'TERLAMBAT'
+    presensi.status = status_baru
+    presensi.waktu_presensi = now
+    presensi.metode = 'QR_SCAN'
+    presensi.dicatat_oleh = actor_user
+    if not presensi.keterangan:
+        presensi.keterangan = 'Presensi via QR Code'
+    presensi.save()
+
+    if old_status != status_baru:
+        PresensiLog.objects.create(
+            presensi=presensi,
+            status_sebelum=old_status,
+            status_sesudah=status_baru,
+            alasan_perubahan=f"Scan QR oleh {actor_user.get_full_name() or actor_user.username}",
+            diubah_oleh=actor_user,
+        )
+
+    if status_baru == 'TERLAMBAT':
+        for rel in santri.relasi_orang_tua.select_related('orang_tua__user').all():
+            Notifikasi.objects.create(
+                user=rel.orang_tua.user,
+                judul=f"Keterlambatan: {santri.nama_lengkap}",
+                pesan=f"{santri.nama_lengkap} tercatat TERLAMBAT pada kegiatan {sesi.kegiatan.nama} ({timezone.localtime(now).strftime('%H:%M WIB')}).",
+                kategori='KETERLAMBATAN',
+                tautan='/orang-tua/monitoring/'
+            )
+
+    return presensi, False
+
+
+@pengurus_required
+def petugas_scan_santri(request):
+    """Halaman kamera scanner bagi Admin/Pengurus untuk memindai kartu QR unik masing-masing santri."""
+    sesi_aktif = SesiPresensi.objects.filter(status='DIBUKA').select_related('kegiatan').order_by('-jam_buka')
+    sesi_id = request.GET.get('sesi')
+    sesi = None
+    if sesi_id:
+        sesi = sesi_aktif.filter(pk=sesi_id).first()
+    if not sesi:
+        sesi = sesi_aktif.first()
+
+    recent_scans = []
+    if sesi:
+        recent_scans = (
+            Presensi.objects.filter(sesi=sesi, status__in=['HADIR', 'TERLAMBAT'])
+            .select_related('santri__kelas', 'santri__kamar')
+            .order_by('-waktu_presensi')[:15]
+        )
+
+    return render(request, 'presensi/petugas_scan_santri.html', {
+        'sesi_aktif': sesi_aktif,
+        'sesi': sesi,
+        'recent_scans': recent_scans,
+    })
+
+
+@pengurus_required
+def petugas_submit_scan_santri(request):
+    """Endpoint AJAX/POST untuk mencatat kehadiran santri dari hasil scan QR kartu santri."""
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', '')
+
+    if request.method != 'POST':
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message': 'Metode request harus POST.'}, status=405)
+        return redirect('petugas_scan_santri')
+
+    sesi_id = request.POST.get('sesi_id')
+    qr_token = request.POST.get('qr_token', '').strip()
+
+    if not sesi_id or not qr_token:
+        msg = 'Sesi presensi dan kode QR santri wajib diisi.'
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message': msg}, status=400)
+        messages.error(request, msg)
+        return redirect('petugas_scan_santri')
+
+    sesi = SesiPresensi.objects.filter(pk=sesi_id, status='DIBUKA').select_related('kegiatan').first()
+    if not sesi:
+        msg = 'Sesi presensi tidak ditemukan atau sudah ditutup.'
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message': msg}, status=404)
+        messages.error(request, msg)
+        return redirect('petugas_scan_santri')
+
+    santri = (
+        Santri.objects.filter(status='AKTIF')
+        .filter(Q(qr_code_token=qr_token) | Q(nis=qr_token))
+        .select_related('kelas', 'kamar')
+        .first()
+    )
+    if not santri:
+        msg = 'QR Code atau NIS santri tidak dikenali / status santri tidak aktif.'
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message': msg}, status=404)
+        messages.error(request, msg)
+        return redirect(f"/presensi/scan-santri/?sesi={sesi.id}")
+
+    presensi, already_recorded = _record_qr_attendance(sesi, santri, request.user)
+    waktu_str = timezone.localtime(presensi.waktu_presensi).strftime('%H:%M:%S WIB') if presensi.waktu_presensi else '-'
+
+    if already_recorded:
+        msg = f"{santri.nama_lengkap} sudah tercatat {presensi.get_status_display()} pada {waktu_str}."
+    else:
+        log_audit(
+            request.user,
+            'SCAN_SANTRI_QR',
+            'Presensi',
+            presensi.id,
+            f"Petugas memindai QR {santri.nama_lengkap} ({santri.nis}) -> {presensi.status} pada sesi {sesi.kode_sesi}",
+            request,
+        )
+        msg = f"Berhasil! {santri.nama_lengkap} tercatat {presensi.get_status_display()} ({waktu_str})."
+
+    if is_ajax:
+        return JsonResponse({
+            'ok': True,
+            'already_recorded': already_recorded,
+            'status': presensi.status,
+            'status_display': presensi.get_status_display(),
+            'waktu': waktu_str,
+            'message': msg,
+            'santri': {
+                'nama': santri.nama_lengkap,
+                'nis': santri.nis,
+                'kelas': santri.kelas.nama_kelas if santri.kelas else '-',
+                'kamar': santri.kamar.nama_kamar if santri.kamar else '-',
+            },
+            'stats': {
+                'hadir': sesi.total_hadir,
+                'terlambat': sesi.total_terlambat,
+                'belum': sesi.total_belum_presensi,
+                'total': sesi.total_peserta,
+            },
+        })
+
+    if already_recorded:
+        messages.info(request, msg)
+    else:
+        messages.success(request, msg)
+    return redirect(f"/presensi/scan-santri/?sesi={sesi.id}")
+
+
 @santri_required
 def santri_scan_qr(request):
     santri = getattr(request.user, 'santri_profile', None)
@@ -257,28 +408,10 @@ def submit_presensi_qr(request):
         messages.error(request, "Token QR Code sudah kedaluwarsa. Minta pengurus memperbarui QR.")
         return redirect('santri_scan_qr')
 
-    presensi, created = Presensi.objects.get_or_create(sesi=sesi, santri=santri)
-    if presensi.status in ['HADIR', 'TERLAMBAT']:
+    presensi, already_recorded = _record_qr_attendance(sesi, santri, request.user)
+    if already_recorded:
         messages.info(request, f"Anda sudah melakukan presensi untuk {sesi.kegiatan.nama}.")
         return redirect('santri_dashboard')
-
-    status_baru = 'HADIR' if now <= sesi.batas_tepat_waktu else 'TERLAMBAT'
-    presensi.status = status_baru
-    presensi.waktu_presensi = now
-    presensi.metode = 'QR_SCAN'
-    presensi.dicatat_oleh = request.user
-    presensi.save()
-
-    # Notify parents if TERLAMBAT
-    if status_baru == 'TERLAMBAT':
-        for rel in santri.relasi_orang_tua.select_related('orang_tua__user').all():
-            Notifikasi.objects.create(
-                user=rel.orang_tua.user,
-                judul=f"Keterlambatan: {santri.nama_lengkap}",
-                pesan=f"{santri.nama_lengkap} tercatat TERLAMBAT pada kegiatan {sesi.kegiatan.nama} ({timezone.localtime(now).strftime('%H:%M WIB')}).",
-                kategori='KETERLAMBATAN',
-                tautan='/orang-tua/monitoring/'
-            )
 
     messages.success(request, f"Presensi berhasil! Status Anda: {presensi.get_status_display()} untuk {sesi.kegiatan.nama}.")
     return redirect('santri_dashboard')

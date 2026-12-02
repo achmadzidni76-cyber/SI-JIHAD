@@ -61,7 +61,10 @@
           <i class="bi bi-calendar-event"></i> <span class="nav-label">Kalender Kegiatan</span>
         </a>
         <a href="{% url 'sesi_presensi_list' %}" title="Sesi Presensi" class="sidebar-nav-item {% if 'sesi' in request.path %}active{% endif %}">
-          <i class="bi bi-qr-code-scan"></i> <span class="nav-label">Sesi Presensi</span>
+          <i class="bi bi-qr-code"></i> <span class="nav-label">Sesi Presensi</span>
+        </a>
+        <a href="{% url 'petugas_scan_santri' %}" title="Scan QR Santri (Kamera)" class="sidebar-nav-item {% if 'scan-santri' in request.path %}active{% endif %}">
+          <i class="bi bi-camera-fill text-gold"></i> <span class="nav-label">Scan QR Santri</span>
         </a>
         <a href="{% url 'monitoring_presensi' %}" title="Monitoring Presensi" class="sidebar-nav-item {% if 'monitoring' in request.path %}active{% endif %}">
           <i class="bi bi-display"></i> <span class="nav-label">Monitoring Presensi</span>
@@ -101,6 +104,9 @@
         </a>
         <a href="{% url 'pengurus_presensi_manual' %}" title="Input Presensi Manual" class="sidebar-nav-item {% if 'presensi-manual' in request.path %}active{% endif %}">
           <i class="bi bi-pencil-square"></i> <span class="nav-label">Input Presensi Manual</span>
+        </a>
+        <a href="{% url 'petugas_scan_santri' %}" title="Scan QR Santri (Kamera)" class="sidebar-nav-item {% if 'scan-santri' in request.path %}active{% endif %}">
+          <i class="bi bi-camera-fill text-gold"></i> <span class="nav-label">Scan QR Santri</span>
         </a>
         <a href="{% url 'monitoring_presensi' %}" title="Monitoring Kehadiran" class="sidebar-nav-item {% if 'monitoring' in request.path %}active{% endif %}">
           <i class="bi bi-display"></i> <span class="nav-label">Monitoring Kehadiran</span>
