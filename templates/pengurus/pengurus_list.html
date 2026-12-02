@@ -49,10 +49,13 @@
         <tr>
           <td>
             <div class="d-flex align-items-center gap-3">
-              {% if p.foto %}
-              <img src="{{ p.foto.url }}" class="rounded-circle" style="width:42px;height:42px;object-fit:cover;">
+              {% if p.foto or p.user.avatar %}
+              <img src="{% if p.foto %}{{ p.foto.url }}{% else %}{{ p.user.avatar.url }}{% endif %}" alt="{{ p.nama }}" class="rounded-circle flex-shrink-0" style="width:42px;height:42px;object-fit:cover;" onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }">
+              <div class="d-none bg-primary-green text-white rounded-circle align-items-center justify-content-center flex-shrink-0" style="width:42px;height:42px;font-weight:700;">
+                {{ p.nama|make_list|first|upper }}
+              </div>
               {% else %}
-              <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center" style="width:42px;height:42px;font-weight:700;">
+              <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:42px;height:42px;font-weight:700;">
                 {{ p.nama|make_list|first|upper }}
               </div>
               {% endif %}

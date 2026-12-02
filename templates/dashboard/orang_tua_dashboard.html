@@ -38,8 +38,11 @@
   <div class="col-lg-4">
     <div class="card border-0 shadow-sm text-center h-100" style="border-radius:16px;">
       <div class="card-body py-4">
-        {% if selected_santri.foto %}
-        <img src="{{ selected_santri.foto.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:3px solid #176B45;">
+        {% if selected_santri.foto or selected_santri.user.avatar %}
+        <img src="{% if selected_santri.foto %}{{ selected_santri.foto.url }}{% else %}{{ selected_santri.user.avatar.url }}{% endif %}" alt="{{ selected_santri.nama_lengkap }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:3px solid #176B45;" onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }">
+        <div class="d-none rounded-circle align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;background:#EAF3ED;border:3px solid #176B45;">
+          <i class="bi bi-person-fill" style="font-size:2.5rem;color:#176B45;"></i>
+        </div>
         {% else %}
         <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;background:#EAF3ED;border:3px solid #176B45;">
           <i class="bi bi-person-fill" style="font-size:2.5rem;color:#176B45;"></i>

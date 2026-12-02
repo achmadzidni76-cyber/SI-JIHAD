@@ -886,6 +886,145 @@ a:hover {
   }
 }
 
+/* ==========================================================================
+   QR Camera Scanner Styling (Admin/Pengurus & Santri)
+   ========================================================================== */
+.qr-scanner-shell {
+  background: linear-gradient(180deg, #F6FAF7 0%, #FFFFFF 100%);
+  border: 1.5px dashed rgba(23, 107, 69, 0.28);
+  border-radius: 16px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.qr-scanner-shell #reader {
+  border: none !important;
+  background: transparent !important;
+  width: 100% !important;
+  max-width: 100%;
+  font-family: 'Poppins', sans-serif !important;
+}
+
+.qr-scanner-shell #reader img[alt="Info icon"] {
+  display: none !important;
+}
+
+.qr-scanner-shell #reader__scan_region {
+  background: #0F241A;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-scanner-shell #reader__scan_region video {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.qr-scanner-shell #reader__dashboard_section {
+  padding: 12px 4px 4px 4px !important;
+}
+
+.qr-scanner-shell #reader__dashboard_section_csr,
+.qr-scanner-shell #reader__dashboard_section_fsr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.qr-scanner-shell #reader__dashboard_section_csr > span,
+.qr-scanner-shell #reader__camera_selection {
+  width: 100%;
+  max-width: 100%;
+}
+
+.qr-scanner-shell #reader select {
+  width: 100%;
+  max-width: 340px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--dark-green);
+  background-color: #FFFFFF;
+  border: 1px solid #CFE0D5;
+  border-radius: 10px;
+  outline: none;
+}
+
+.qr-scanner-shell #reader button {
+  background-color: var(--primary-green);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 4px;
+}
+
+.qr-scanner-shell #reader button:hover {
+  background-color: var(--dark-green);
+  transform: translateY(-1px);
+}
+
+.qr-scanner-shell #html5-qrcode-button-camera-stop {
+  background-color: #DC3545 !important;
+}
+
+.qr-scanner-shell #html5-qrcode-anchor-scan-type-change {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-green) !important;
+  text-decoration: none !important;
+}
+
+.qr-scanner-shell #html5-qrcode-anchor-scan-type-change:hover {
+  text-decoration: underline !important;
+}
+
+.qr-scanner-shell #reader__status_span {
+  font-size: 0.78rem !important;
+  color: var(--text-muted);
+}
+
+.scan-stat-pill {
+  border-radius: 12px;
+  padding: 10px 8px;
+  transition: transform 0.15s ease;
+}
+
+.scan-feed-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .qr-scanner-shell {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .qr-scanner-shell #reader__scan_region {
+    min-height: 190px;
+  }
+
+  .scan-feed-scroll {
+    max-height: 360px;
+  }
+}
+
 /* Print Stylesheet */
 @media print {
 

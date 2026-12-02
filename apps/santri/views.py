@@ -114,8 +114,17 @@ def santri_add(request):
         )
 
         if 'foto' in request.FILES:
-            santri.foto = request.FILES['foto']
-            santri.save(update_fields=['foto'])
+            from config.storage import process_uploaded_image
+            try:
+                santri.foto = process_uploaded_image(
+                    request.FILES['foto'],
+                    prefix=f"santri_{santri.id}",
+                    max_size=(600, 750),
+                    square=False,
+                )
+                santri.save(update_fields=['foto'])
+            except ValueError as exc:
+                messages.warning(request, f"Data santri tersimpan, namun foto dilewati: {exc}")
 
         # Record initial class and room history
         if kelas and tahun_ajaran:
@@ -188,7 +197,19 @@ def santri_edit(request, santri_id):
         santri.tahun_ajaran = new_ta
 
         if 'foto' in request.FILES:
-            santri.foto = request.FILES['foto']
+            from config.storage import process_uploaded_image
+            try:
+                old_foto_name = santri.foto.name if santri.foto else ''
+                santri.foto = process_uploaded_image(
+                    request.FILES['foto'],
+                    prefix=f"santri_{santri.id}",
+                    max_size=(600, 750),
+                    square=False,
+                )
+                if old_foto_name:
+                    santri.foto.storage.delete(old_foto_name)
+            except ValueError as exc:
+                messages.warning(request, f"Foto tidak diperbarui: {exc}")
 
         santri.save()
 

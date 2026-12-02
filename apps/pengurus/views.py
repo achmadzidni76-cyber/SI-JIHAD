@@ -78,8 +78,17 @@ def pengurus_add(request):
         )
 
         if 'foto' in request.FILES:
-            pengurus.foto = request.FILES['foto']
-            pengurus.save(update_fields=['foto'])
+            from config.storage import process_uploaded_image
+            try:
+                pengurus.foto = process_uploaded_image(
+                    request.FILES['foto'],
+                    prefix=f"pengurus_{pengurus.id}",
+                    max_size=(512, 512),
+                    square=True,
+                )
+                pengurus.save(update_fields=['foto'])
+            except ValueError as exc:
+                messages.warning(request, f"Data pengurus tersimpan, namun foto dilewati: {exc}")
 
         if kamar_ids:
             pengurus.kamar_binaan.set(kamar_ids)
@@ -119,7 +128,19 @@ def pengurus_edit(request, pengurus_id):
         pengurus.nomor_telepon = nomor_telepon
 
         if 'foto' in request.FILES:
-            pengurus.foto = request.FILES['foto']
+            from config.storage import process_uploaded_image
+            try:
+                old_foto_name = pengurus.foto.name if pengurus.foto else ''
+                pengurus.foto = process_uploaded_image(
+                    request.FILES['foto'],
+                    prefix=f"pengurus_{pengurus.id}",
+                    max_size=(512, 512),
+                    square=True,
+                )
+                if old_foto_name:
+                    pengurus.foto.storage.delete(old_foto_name)
+            except ValueError as exc:
+                messages.warning(request, f"Foto tidak diperbarui: {exc}")
 
         pengurus.save()
         pengurus.kamar_binaan.set(kamar_ids)

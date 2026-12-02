@@ -27,8 +27,11 @@
   <div class="col-lg-4">
     <div class="card-sijihad p-4 text-center bg-white border-top border-4 border-primary-green">
       <div class="mb-3">
-        {% if santri.foto %}
-          <img src="{{ santri.foto.url }}" alt="{{ santri.nama_lengkap }}" class="rounded-3 shadow-sm border border-2 border-primary-green" style="width: 140px; height: 160px; object-fit: cover;">
+        {% if santri.foto or santri.user.avatar %}
+          <img src="{% if santri.foto %}{{ santri.foto.url }}{% else %}{{ santri.user.avatar.url }}{% endif %}" alt="{{ santri.nama_lengkap }}" class="rounded-3 shadow-sm border border-2 border-primary-green" style="width: 140px; height: 160px; object-fit: cover;" onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }">
+          <div class="d-none bg-gradient-sijihad text-white rounded-3 align-items-center justify-content-center mx-auto shadow-sm" style="width: 140px; height: 160px; font-size: 3rem; font-weight: 700;">
+            {{ santri.nama_lengkap|make_list|first|upper }}
+          </div>
         {% else %}
           <div class="bg-gradient-sijihad text-white rounded-3 d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 140px; height: 160px; font-size: 3rem; font-weight: 700;">
             {{ santri.nama_lengkap|make_list|first|upper }}

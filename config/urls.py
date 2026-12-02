@@ -1,7 +1,8 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
+from config.storage import serve_media
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -18,6 +19,7 @@ urlpatterns = [
     path('pengumuman-admin/', include('apps.pengumuman.urls')),
     path('notifikasi/', include('apps.notifikasi.urls')),
     path('laporan/', include('apps.laporan.urls')),
+    re_path(r'^media/(?P<path>.+)$', serve_media, name='serve_media'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler400 = 'apps.landing.views.error_400'

@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from apps.accounts.models import User, AuditLog, LoginHistory
 from apps.accounts.decorators import admin_required, log_audit, get_client_ip
+from config.storage import process_uploaded_image
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -88,16 +89,38 @@ def profile_view(request):
         last_name = request.POST.get('last_name', '').strip()
         email = request.POST.get('email', '').strip()
         phone_number = request.POST.get('phone_number', '').strip()
-        
+        remove_avatar = request.POST.get('remove_avatar') == '1'
+
         user.first_name = first_name
         user.last_name = last_name
         user.email = email
         user.phone_number = phone_number
-        
+
+        old_avatar_name = user.avatar.name if user.avatar else ''
+
         if 'avatar' in request.FILES:
-            user.avatar = request.FILES['avatar']
-            
-        user.save()
+            try:
+                processed_avatar = process_uploaded_image(
+                    request.FILES['avatar'],
+                    prefix=f"user_{user.id}",
+                    max_size=(512, 512),
+                    square=True,
+                )
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return redirect('profile')
+
+            user.avatar = processed_avatar
+            user.save()
+            if old_avatar_name and old_avatar_name != user.avatar.name:
+                user.avatar.storage.delete(old_avatar_name)
+        elif remove_avatar and old_avatar_name:
+            user.avatar.storage.delete(old_avatar_name)
+            user.avatar = None
+            user.save()
+        else:
+            user.save()
+
         log_audit(user, 'UPDATE_PROFILE', 'User', user.id, "Memperbarui data profil pengguna", request)
         messages.success(request, "Profil Anda berhasil diperbarui.")
         return redirect('profile')

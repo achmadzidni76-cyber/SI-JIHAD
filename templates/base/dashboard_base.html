@@ -208,12 +208,21 @@
 
         <!-- User Dropdown Menu -->
         <div class="dropdown">
-          <button class="btn btn-light border rounded-pill d-flex align-items-center gap-2 px-3 py-1 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          <button class="btn btn-light border rounded-pill d-flex align-items-center gap-2 px-2 px-sm-3 py-1 dropdown-toggle" type="button" data-bs-toggle="dropdown">
             {% if request.user.avatar %}
-              <img src="{{ request.user.avatar.url }}" alt="{{ request.user.username }}" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+              <img
+                src="{{ request.user.avatar.url }}"
+                alt="{{ request.user.username }}"
+                class="rounded-circle flex-shrink-0"
+                style="width: 30px; height: 30px; object-fit: cover;"
+                onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }"
+              >
+              <div class="d-none bg-primary-green text-white rounded-circle align-items-center justify-content-center flex-shrink-0" style="width: 30px; height: 30px; font-weight: 600; font-size: 0.85rem;">
+                {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
+              </div>
             {% else %}
-              <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; font-weight: 600; font-size: 0.85rem;">
-                {{ request.user.username|make_list|first|upper }}
+              <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 30px; height: 30px; font-weight: 600; font-size: 0.85rem;">
+                {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
               </div>
             {% endif %}
             <span class="d-none d-sm-inline fw-semibold small">{{ request.user.first_name|default:request.user.username }}</span>

@@ -10,35 +10,38 @@
 {% block dashboard_content %}
 {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert"></button>{{ m }}</div>{% endfor %}{% endif %}
 
-<div class="row g-4">
-  <div class="col-md-6">
-    <div class="card-sijihad p-4">
-      <h6 class="fw-bold text-dark-green mb-3"><i class="bi bi-qr-code-scan me-2"></i>Pindai / Masukkan Token QR Sesi</h6>
-      <div id="reader" class="mb-3" style="width:100%;"></div>
-      <form method="post" action="{% url 'submit_presensi_qr' %}" id="qrForm">
+<div class="row g-3 g-lg-4 align-items-stretch">
+  <div class="col-12 col-lg-6">
+    <div class="card-sijihad p-3 p-sm-4 h-100 d-flex flex-column">
+      <h6 class="fw-bold text-dark-green mb-1"><i class="bi bi-qr-code-scan me-2 text-primary-green"></i>Pindai / Masukkan Token QR Sesi</h6>
+      <p class="small text-muted mb-3">Arahkan kamera ke QR presensi yang ditampilkan petugas, atau ketik kode token sesi di bawah.</p>
+      <div class="qr-scanner-shell mb-3">
+        <div id="reader"></div>
+      </div>
+      <form method="post" action="{% url 'submit_presensi_qr' %}" id="qrForm" class="mt-auto pt-3 border-top">
         {% csrf_token %}
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Token QR Sesi Presensi</label>
-          <input type="text" name="qr_token" id="qrTokenInput" class="form-control" required placeholder="Scan QR atau tempel token sesi di sini...">
+          <label for="qrTokenInput" class="form-label small fw-semibold text-dark-green">Token QR Sesi Presensi</label>
+          <input type="text" name="qr_token" id="qrTokenInput" class="form-control bg-light" required placeholder="Scan QR atau tempel token sesi di sini...">
         </div>
         <button type="submit" class="btn btn-sijihad-primary w-100"><i class="bi bi-check-circle me-1"></i>Kirim Presensi</button>
       </form>
     </div>
   </div>
 
-  <div class="col-md-6">
-    <div class="card-sijihad p-4">
-      <h6 class="fw-bold text-dark-green mb-3"><i class="bi bi-broadcast me-2"></i>Sesi Aktif Hari Ini</h6>
+  <div class="col-12 col-lg-6">
+    <div class="card-sijihad p-3 p-sm-4 h-100">
+      <h6 class="fw-bold text-dark-green mb-3 pb-2 border-bottom"><i class="bi bi-broadcast me-2 text-primary-green"></i>Sesi Aktif Hari Ini</h6>
       {% for s in sesi_dibuka %}
-      <div class="p-3 rounded mb-2" style="background:#EAF3ED;">
+      <div class="p-3 rounded-3 mb-2 border border-success border-opacity-25 bg-light-green">
         <div class="fw-bold text-dark-green">{{ s.kegiatan.nama }}</div>
         <div class="small text-muted">Batas Tepat Waktu: {{ s.batas_tepat_waktu|time:"H:i" }} WIB</div>
         <div class="small text-muted">Kode: <code>{{ s.kode_sesi }}</code></div>
       </div>
       {% empty %}
-      <div class="text-center text-muted py-4">
+      <div class="text-center text-muted py-5">
         <i class="bi bi-calendar-x fs-1"></i>
-        <p class="mt-2 small">Tidak ada sesi presensi yang sedang dibuka hari ini.</p>
+        <p class="mt-2 small mb-0">Tidak ada sesi presensi yang sedang dibuka hari ini.</p>
       </div>
       {% endfor %}
     </div>

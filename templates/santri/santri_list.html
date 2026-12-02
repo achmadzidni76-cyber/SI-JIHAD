@@ -70,10 +70,13 @@
           <tr>
             <td>
               <div class="d-flex align-items-center gap-3">
-                {% if s.foto %}
-                  <img src="{{ s.foto.url }}" class="rounded-circle" style="width: 42px; height: 42px; object-fit: cover;">
+                {% if s.foto or s.user.avatar %}
+                  <img src="{% if s.foto %}{{ s.foto.url }}{% else %}{{ s.user.avatar.url }}{% endif %}" alt="{{ s.nama_lengkap }}" class="rounded-circle flex-shrink-0" style="width: 42px; height: 42px; object-fit: cover;" onerror="this.classList.add('d-none'); const fb = this.nextElementSibling; if (fb) { fb.classList.remove('d-none'); fb.classList.add('d-flex'); }">
+                  <div class="d-none bg-primary-green text-white rounded-circle align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; font-weight: 700;">
+                    {{ s.nama_lengkap|make_list|first|upper }}
+                  </div>
                 {% else %}
-                  <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-weight: 700;">
+                  <div class="bg-primary-green text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; font-weight: 700;">
                     {{ s.nama_lengkap|make_list|first|upper }}
                   </div>
                 {% endif %}

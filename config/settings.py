@@ -254,7 +254,7 @@ WHITENOISE_USE_FINDERS = True
 # Storage Backends (Django 6.1+)
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "config.storage.DatabaseMediaStorage",
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
